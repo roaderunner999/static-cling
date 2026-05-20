@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>⚡ Static Cling — Live · V3.19.9</title>
+<title>⚡ Static Cling — Live · V3.20.10</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <style>
@@ -68,6 +68,33 @@ body {
 .header { display:flex; align-items:center; justify-content:space-between; padding-bottom:14px; border-bottom:2px solid var(--border); }
 .logo { font-family:var(--hud); font-size:28px; font-weight:900; color:var(--accent); letter-spacing:4px; }
 .logo em { color:var(--user); font-style:normal; }
+/* V3.20.4 — Secret dev-only "climb to summit" button hidden in the · between
+   CLING and LIVE. Identical to the rest of the title at rest (it IS the
+   middle dot, no visual change), but cursor:pointer + a tiny accent shift
+   on hover so Walter can find it by mousing over the title. Clicking
+   triggers _devClimbToSummit() which animates Alex from ground to summit
+   in about 5 seconds (turbo-rate climb), or resets him to ground if he's
+   already at the top. Toggle behavior lets Walter run the full climb
+   over and over without sending 30 test messages. */
+.logo .logo-dot {
+  cursor:pointer;
+  display:inline-block;
+  transition:color .14s ease, transform .14s ease, text-shadow .14s ease;
+  user-select:none;
+  /* No visible affordance at rest — it IS the title's · */
+}
+.logo .logo-dot:hover {
+  color:var(--user);                 /* shifts to the red CLING color */
+  transform:scale(1.4);
+  text-shadow:0 0 6px var(--user);   /* subtle red halo only on hover */
+}
+.logo .logo-dot:active {
+  transform:scale(0.85);
+}
+html[data-theme="dark"] .logo .logo-dot:hover {
+  color:#ff6a30;
+  text-shadow:0 0 8px #ff6a30;
+}
 .tagline { font-size:11px; color:var(--muted); letter-spacing:3px; text-transform:uppercase; margin-top:6px; font-family:var(--mono); }
 .header-right { display:flex; align-items:center; gap:10px; }
 .version-badge { font-family:var(--hud); font-size:8px; color:var(--muted); border:1px solid var(--border); border-radius:10px; padding:4px 10px; letter-spacing:1.5px; background:var(--panel); }
@@ -1026,6 +1053,45 @@ input:focus, select:focus, textarea:focus {
 }
 input::placeholder, textarea::placeholder { color:var(--muted); opacity:1; }
 textarea { resize:vertical; min-height:120px; font-family:var(--sans); font-size:16px; line-height:1.55; }
+
+/* V3.20.9 — Walter: "config box looks like DOS 3.1 from 1990."
+   The culprit was the native <select> dropdown — every browser still paints
+   it with a chunky 3D chevron in a gray well that looks 30 years old. Fix
+   is pure CSS: strip the native appearance and paint our own arrow as a
+   background-image SVG. The underlying <select> still works identically —
+   keyboard nav, screen-reader semantics, the native OS dropdown list when
+   clicked open, everything. Only the closed-state paint changes. The
+   .model-select-overlay (invisible click-capture layer for the custom
+   model picker tile) is excluded so its zero-opacity behavior is intact. */
+select:not(.model-select-overlay) {
+  appearance:none; -webkit-appearance:none; -moz-appearance:none;
+  /* Graceful overflow when the option text is wider than the box */
+  text-overflow:ellipsis; white-space:nowrap; overflow:hidden;
+  /* Room for the custom arrow on the right edge */
+  padding-right:38px;
+  /* Inline-SVG chevron, navy stroke (light theme) */
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path d='M1 1L5 5L9 1' stroke='%231a4a7a' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+  background-repeat:no-repeat;
+  background-position:right 14px center;
+  background-size:10px 6px;
+  cursor:pointer;
+}
+select:not(.model-select-overlay):hover {
+  border-color:var(--accent);
+  background-color:var(--panel);
+}
+/* Dark-theme variant — cyan arrow instead of navy */
+html[data-theme="dark"] select:not(.model-select-overlay) {
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path d='M1 1L5 5L9 1' stroke='%2300e5ff' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+}
+/* Slight refinement: when a select is focused (open or via keyboard nav)
+   the arrow rotates 180° as a subtle affordance. Pure cosmetic. */
+select:not(.model-select-overlay):focus {
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6' style='transform:rotate(180deg);transform-origin:center'><path d='M1 5L5 1L9 5' stroke='%231a4a7a' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+}
+html[data-theme="dark"] select:not(.model-select-overlay):focus {
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path d='M1 5L5 1L9 5' stroke='%2300e5ff' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+}
 .config-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
 .config-row > div { min-width:0; }
 
@@ -1432,6 +1498,29 @@ textarea { resize:vertical; min-height:120px; font-family:var(--sans); font-size
   color:var(--muted);
   white-space:nowrap;
 }
+/* V3.20.3 — Walter item 2: shared base for the three action buttons
+   (Open, Copy, Save) at the right side of every code-card head. Same
+   shape and size, slight color variation so they read as distinct
+   actions without becoming a rainbow. Save (the most common action)
+   stays in the original accent style; Open and Copy use a softer
+   muted-outline style so they don't compete visually with Save. */
+.msg-body .code-card-head .cc-btn {
+  padding:4px 8px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  color:var(--muted);
+  border-radius:4px;
+  font-family:var(--hud); font-size:9px;
+  letter-spacing:1.2px; font-weight:700;
+  cursor:pointer;
+  transition:all .15s;
+  white-space:nowrap;
+  margin-left:6px;
+}
+.msg-body .code-card-head .cc-btn:hover { background:var(--bg); color:var(--text); border-color:var(--muted); }
+.msg-body .code-card-head .cc-btn:active { transform:translateY(1px); }
+.msg-body .code-card-head .cc-btn[disabled] { opacity:.7; cursor:default; }
+/* Save button keeps the accent treatment — primary action */
 .msg-body .code-card-head .cc-dl {
   padding:4px 10px;
   background:var(--panel);
@@ -1577,6 +1666,10 @@ textarea { resize:vertical; min-height:120px; font-family:var(--sans); font-size
 .layout-chat .msg.user .msg-body .code-card-head .cc-meta { color:#fff; }
 .layout-chat .msg.user .msg-body .code-card-head .cc-dl { background:rgba(255,255,255,0.2); border-color:#fff; color:#fff; }
 .layout-chat .msg.user .msg-body .code-card-head .cc-dl:hover { background:#fff; color:var(--user); }
+/* V3.20.3 — Open and Copy buttons over the accent bubble share the same
+   inverted treatment as Save so all three read against the user color. */
+.layout-chat .msg.user .msg-body .code-card-head .cc-btn { background:rgba(255,255,255,0.15); border-color:rgba(255,255,255,0.4); color:#fff; }
+.layout-chat .msg.user .msg-body .code-card-head .cc-btn:hover { background:rgba(255,255,255,0.30); border-color:#fff; color:#fff; }
 
 /* Chat layout — user right, assistant left */
 .layout-chat .messages { padding:16px; }
@@ -1683,6 +1776,53 @@ textarea { resize:vertical; min-height:120px; font-family:var(--sans); font-size
   box-shadow:var(--shadow-lg);
   border:1px solid var(--border);
 }
+
+/* V3.20.10 — Walter requested all four refinements together:
+   (1) Softer, layered drop-shadow on the modal card — depth without
+       distraction. Two stacked shadows: large diffuse glow + closer,
+       sharper edge shadow. Override the var(--shadow-lg) above.
+   (2) Subtle hover state on each .config-row cell so the form feels
+       responsive. Padding + negative margin keeps the visible box
+       aligned with the natural grid so layout doesn't shift.
+   (3) Form-control TEXT (values inside inputs/selects/textareas) uses
+       sans-serif inside the modal. Labels above them stay mono/HUD —
+       that's the brand. This dramatically improves readability of long
+       option labels like "Off — Claude has no clock (default)".
+   (4) Modal action buttons (Save Config, Pick Save File, Recover) get
+       larger padding, rounder corners, and slightly more letter-spacing.
+       Scoped to .modal-body so other .btn-sm buttons elsewhere in the
+       app keep their compact form. */
+.modal-card {
+  box-shadow:0 24px 48px -8px rgba(0,0,0,0.18), 0 4px 16px rgba(0,0,0,0.10);
+}
+html[data-theme="dark"] .modal-card {
+  box-shadow:0 24px 48px -8px rgba(0,0,0,0.6), 0 4px 16px rgba(0,0,0,0.4);
+}
+.modal-body .config-row > div {
+  border-radius:8px;
+  padding:6px 8px;
+  margin:-6px -8px;
+  transition:background .14s ease;
+}
+.modal-body .config-row > div:hover {
+  background:rgba(26, 74, 122, 0.04);
+}
+html[data-theme="dark"] .modal-body .config-row > div:hover {
+  background:rgba(0, 229, 255, 0.05);
+}
+.modal-body input[type=text],
+.modal-body input[type=password],
+.modal-body input[type=number],
+.modal-body select,
+.modal-body textarea {
+  font-family:var(--sans);
+}
+.modal-body button.btn.btn-sm {
+  padding:12px 24px;
+  font-size:11px;
+  letter-spacing:2.5px;
+  border-radius:10px;
+}
 .modal-head {
   display:flex; align-items:center; justify-content:space-between;
   padding:20px 24px;
@@ -1739,9 +1879,17 @@ textarea { resize:vertical; min-height:120px; font-family:var(--sans); font-size
    corner when auto-scroll is paused. Click snaps to the bottom and re-enables
    auto-follow. Subtle pulse so the user notices new content is arriving. */
 .jump-bottom {
+  /* V3.20.7 — Walter: was right:18px which sat directly on top of the
+     attach button (📎) when the user scrolled up. Centered above the
+     textarea now — the claude.ai / Discord / Slack pattern — clear of
+     every control on either side. The centering uses translateX(-50%),
+     so every transform-based effect below (hover lift, active press,
+     fade-in animation) composes the X centering with the Y movement to
+     keep the pill anchored. */
   position:absolute;
-  right:18px;
-  bottom:88px;             /* sits above the input area */
+  left:50%;
+  bottom:155px;            /* lifted into the gap above the textarea (V3.20.7) */
+  transform:translateX(-50%);
   z-index:5;
   padding:7px 14px 7px 12px;
   background:var(--accent);
@@ -1757,12 +1905,12 @@ textarea { resize:vertical; min-height:120px; font-family:var(--sans); font-size
   animation:jumpBottomFade .18s ease-out;
   transition:transform .12s, box-shadow .12s;
 }
-.jump-bottom:hover  { transform:translateY(-1px); box-shadow:0 6px 14px rgba(0,0,0,0.22), 0 3px 6px rgba(0,0,0,0.14); }
-.jump-bottom:active { transform:translateY(0); }
+.jump-bottom:hover  { transform:translateX(-50%) translateY(-1px); box-shadow:0 6px 14px rgba(0,0,0,0.22), 0 3px 6px rgba(0,0,0,0.14); }
+.jump-bottom:active { transform:translateX(-50%) translateY(0); }
 .jump-bottom.streaming { animation:jumpBottomFade .18s ease-out, jumpBottomPulse 1.2s ease-in-out infinite alternate; }
 @keyframes jumpBottomFade {
-  from { opacity:0; transform:translateY(8px); }
-  to   { opacity:1; transform:translateY(0); }
+  from { opacity:0; transform:translateX(-50%) translateY(8px); }
+  to   { opacity:1; transform:translateX(-50%) translateY(0); }
 }
 @keyframes jumpBottomPulse {
   from { box-shadow:0 4px 12px rgba(0,0,0,0.18), 0 0 0 0 rgba(26,74,122,0.5); }
@@ -1886,24 +2034,29 @@ textarea { resize:vertical; min-height:120px; font-family:var(--sans); font-size
    overhangs the viewport, but Alex (who climbs the LEFT edge of the
    tower) stays visible. */
 .climber-panel {
-  position:fixed; left:min(100vw, calc(50vw + 540px)); top:90px; bottom:20px; width:118px;
+  /* V3.20.2 → V3.20.3 — Walter items 6+7. The column hosts a floating
+     skyscraper against the app background. No border, no panel chrome.
+     V3.20.3: background is now explicit var(--bg) instead of transparent,
+     because Walter wanted the column to literally match #f8f5ee (which
+     IS --bg in light mode). Functionally identical to transparent over
+     the body's --bg, but eliminates any subtle blending differences
+     from compositing the canvas over the body in certain browsers. */
+  position:fixed; left:min(100vw, calc(50vw + 540px)); top:24px; bottom:20px; width:118px;
   display:flex; flex-direction:column;
-  border:1px solid var(--border); border-radius:8px;
-  background:var(--panel);
-  box-shadow:var(--shadow-sm);
-  overflow:hidden;
+  background:var(--bg);
   z-index:50;
   transition:opacity .2s, transform .25s;
+  pointer-events:none;   /* let clicks pass through the empty regions */
 }
-html[data-theme="dark"] .climber-panel { background:#02060c; border-color:#0e1c2c; }
+.climber-panel .climber-foot { pointer-events:auto; }
+html[data-theme="dark"] .climber-panel { background:var(--bg); }
 .climber-panel.hidden { opacity:0; pointer-events:none; transform:translateX(20px); }
+/* V3.20.2 — head fully collapses. The building's own antenna spike IS
+   "the point" now — no need for a separate UI marker. */
 .climber-head {
-  display:flex; align-items:center; justify-content:space-between;
-  padding:5px 8px; border-bottom:1px solid var(--border);
-  font-family:var(--hud); font-size:8px; letter-spacing:1.5px;
-  color:var(--accent); background:var(--panel);
+  display:none;
 }
-html[data-theme="dark"] .climber-head { color:#00e5ff; background:#040b14; border-bottom-color:#0e1c2c; }
+.climber-point { display:none; }
 .climber-title { font-weight:700; }
 .climber-toggle {
   background:none; border:none; color:var(--muted); cursor:pointer;
@@ -1994,19 +2147,88 @@ html[data-theme="dark"] .climber-phone-bubble.show::before {
   border-top-color:#e8faff;
 }
 .climber-foot {
-  flex-shrink:0;                    /* V3.19.3 — never compress; canvas above shrinks first */
-  padding:6px 8px 8px;              /* V3.19.3 — was 4px 8px 5px — gave footer room to breathe */
-  border-top:1px solid var(--border);
+  /* V3.20.2 — Walter items 6+7. Foot is no longer a connected bordered
+     band — it's a transparent flex container whose children are two
+     stacked CHIP labels (▲ TAIPEI 101 and FLOOR · STATE) plus a small
+     × close button chip. Each chip has its own border + background, so
+     the labels visually float against the app's warm cream background
+     just like the building does. No more "wall" of border-top across
+     the bottom — just three floating UI elements. */
+  flex-shrink:0;
+  display:flex; flex-direction:column; align-items:center; justify-content:flex-end;
+  gap:4px;
+  padding:0 2px 4px;
   font-family:var(--mono); font-size:9px; letter-spacing:1px;
-  line-height:1.4;                  /* V3.19.3 — was implicit; explicit so the two label lines stack cleanly */
-  color:var(--muted); text-align:center;
-  background:var(--panel);
-  min-height:32px;                  /* V3.19.3 — guarantees both label lines visible even with tiny font */
+  line-height:1.4;
+  background:transparent;
+  position:relative;
+  /* min-height ensures chips stack visibly even on short viewports */
+  min-height:54px;
   box-sizing:border-box;
 }
-html[data-theme="dark"] .climber-foot { color:#5a7a96; background:#040b14; border-top-color:#0e1c2c; }
-#climberStatus { color:var(--accent); font-weight:bold; }
-html[data-theme="dark"] #climberStatus { color:#00e5ff; }
+html[data-theme="dark"] .climber-foot { background:transparent; }
+/* V3.20.2 — Chip styling. Both labels use the same chip base — small
+   rounded box with 1px border, panel-color fill, centered text. The
+   title chip uses accent color; the status chip uses muted/accent for
+   the live "FLOOR n · STATE" readout. */
+.climber-foot .climber-title,
+.climber-foot #climberStatus {
+  display:block;
+  padding:3px 8px;
+  border:1px solid var(--border);
+  border-radius:5px;
+  background:var(--panel);
+  box-shadow:0 1px 3px rgba(0,0,0,0.06);
+  text-align:center;
+  white-space:nowrap;
+}
+.climber-foot .climber-title {
+  font-family:var(--hud); font-size:8px; letter-spacing:1.5px;
+  color:var(--accent);
+}
+html[data-theme="dark"] .climber-foot .climber-title {
+  color:#00e5ff;
+  background:#040b14;
+  border-color:#0e1c2c;
+  box-shadow:0 0 6px rgba(0,229,255,0.18);
+}
+.climber-foot #climberStatus {
+  color:var(--accent); font-weight:bold;
+  font-size:9px;
+}
+html[data-theme="dark"] .climber-foot #climberStatus {
+  color:#00e5ff;
+  background:#040b14;
+  border-color:#0e1c2c;
+  box-shadow:0 0 6px rgba(0,229,255,0.18);
+}
+/* V3.20.2 — Close × is its own small icon chip, top-right corner of the
+   foot area, separate from the two stacked text chips. Subtle until
+   hovered. */
+.climber-foot .climber-toggle {
+  position:absolute; top:0; right:2px;
+  width:18px; height:18px;
+  display:flex; align-items:center; justify-content:center;
+  border:1px solid var(--border);
+  border-radius:4px;
+  background:var(--panel);
+  color:var(--muted);
+  font-size:13px; line-height:1;
+  cursor:pointer;
+  padding:0;
+}
+.climber-foot .climber-toggle:hover {
+  color:var(--user);
+  background:var(--panel);
+}
+html[data-theme="dark"] .climber-foot .climber-toggle {
+  background:#040b14;
+  border-color:#0e1c2c;
+  color:#5a7a96;
+}
+html[data-theme="dark"] .climber-foot .climber-toggle:hover {
+  color:#ff6a30;
+}
 
 /* V3.18 — Reopen handle. A skinny pill on the right edge that the user can
    click to bring the climber back after they close it. Only visible when the
@@ -2028,13 +2250,476 @@ html[data-theme="dark"] #climberStatus { color:#00e5ff; }
 html[data-theme="dark"] .climber-reopen { background:#02060c; border-color:#0e1c2c; color:#00e5ff; }
 html[data-theme="dark"] .climber-reopen:hover { color:#ff6a30; }
 
+/* =============================================================================
+   V3.20.1 — Walter item 3: API KEY NAG BANNER.
+   First-open friendliness. Walter's note: "auto check the api code on open,
+   and if there, continue on to new chat, if new (box will be empty), then
+   show the homepage like the one we have with options but easy to
+   understand, the first thing is get the api, not pick personality... the
+   api need to get can be a nag drop down banner if they don't understand
+   with link."
+   The banner slides down at the top of the conversation surface whenever
+   cfg.apiKey is empty. Has a Get-A-Key external link, a Paste-Key button
+   that opens Settings + focuses the API key field, and a dismiss × for
+   "I see it, I'll do it later, hide it for this tab." It returns on next
+   page open until a key is actually saved — that's the "nag."
+   ========================================================================== */
+.apikey-banner {
+  position: relative;
+  margin: 8px 10px 0;
+  padding: 11px 38px 11px 14px;
+  border: 1px solid var(--accent);
+  background: linear-gradient(180deg, rgba(255,236,180,0.42), rgba(255,236,180,0.22));
+  border-radius: 8px;
+  font-family: var(--font-body, system-ui, sans-serif);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  box-shadow: 0 2px 6px rgba(26,74,122,0.10);
+  animation: apikey-banner-in .28s ease-out both;
+}
+html[data-theme="dark"] .apikey-banner {
+  background: linear-gradient(180deg, rgba(0,229,255,0.10), rgba(0,229,255,0.04));
+  border-color: #00e5ff;
+  color: #d8eef7;
+  box-shadow: 0 0 14px rgba(0,229,255,0.18);
+}
+@keyframes apikey-banner-in {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.apikey-banner[hidden] { display: none; }
+.apikey-banner .apikey-icon {
+  font-size: 22px; line-height: 1; flex-shrink: 0;
+}
+.apikey-banner .apikey-body { flex: 1; min-width: 220px; }
+.apikey-banner .apikey-headline {
+  font-weight: 700; font-size: 13px;
+  color: var(--accent);
+  margin: 0 0 2px;
+  letter-spacing: 0.2px;
+}
+html[data-theme="dark"] .apikey-banner .apikey-headline { color: #00e5ff; }
+.apikey-banner .apikey-detail {
+  font-size: 12px; color: var(--muted);
+}
+.apikey-banner .apikey-actions {
+  display: flex; gap: 8px; flex-shrink: 0; flex-wrap: wrap;
+}
+.apikey-banner .apikey-btn {
+  font-family: var(--hud); font-size: 10px; letter-spacing: 1.2px;
+  padding: 7px 12px;
+  border-radius: 5px; cursor: pointer;
+  border: 1px solid var(--accent);
+  background: var(--accent); color: #fff;
+  text-decoration: none; display: inline-block;
+  transition: filter .15s ease, transform .08s ease;
+}
+.apikey-banner .apikey-btn:hover { filter: brightness(1.08); }
+.apikey-banner .apikey-btn:active { transform: translateY(1px); }
+.apikey-banner .apikey-btn.secondary {
+  background: transparent; color: var(--accent);
+}
+.apikey-banner .apikey-btn.secondary:hover {
+  background: rgba(26,74,122,0.08);
+}
+html[data-theme="dark"] .apikey-banner .apikey-btn {
+  background: #00e5ff; border-color: #00e5ff; color: #02141c;
+}
+html[data-theme="dark"] .apikey-banner .apikey-btn.secondary {
+  background: transparent; color: #00e5ff;
+}
+html[data-theme="dark"] .apikey-banner .apikey-btn.secondary:hover {
+  background: rgba(0,229,255,0.10);
+}
+.apikey-banner .apikey-dismiss {
+  position: absolute; top: 6px; right: 8px;
+  background: none; border: none; cursor: pointer;
+  color: var(--muted); font-size: 16px; line-height: 1;
+  padding: 2px 6px; font-family: var(--mono);
+}
+.apikey-banner .apikey-dismiss:hover { color: var(--user); }
+
 /* Hide the climber on narrow viewports. V3.18.2 — dropped to 1200px since
    we now anchor to the chat edge: above 1200, some right-side tower
    overhang on the viewport is acceptable because Alex is on the LEFT edge
    of the tower and stays in view; below 1200 the overhang gets ugly so we
    hide entirely. */
-@media (max-width:1199px) {
-  .climber-panel, .climber-reopen { display:none !important; }
+/* =============================================================================
+   V3.20.0 — NOTEPAD. WYSIWYG editor that docks vertical (right side), horizontal
+   (bottom strip), or floats free. Built for "I'm chatting with Claude and want
+   to jot something at the same time" — not for full document editing.
+   Autosaves to localStorage every 2s; explicit Save writes a real file to
+   Downloads as .html (default), .txt, or .pdf. Walter's preference: visible
+   alongside the chat, not blocking it.
+   ========================================================================== */
+.notepad {
+  position: fixed;
+  z-index: 80;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 30px rgba(0,0,0,0.18), 0 0 0 1px rgba(0,0,0,0.04);
+  display: none;
+  flex-direction: column;
+  font-family: var(--font-body, system-ui, sans-serif);
+  overflow: hidden;
+  /* Default mode: vertical-right. Set via .mode-* class. */
+  transition: transform 0.18s ease;
+}
+.notepad.open { display: flex; }
+/* V3.20.0 — Fullscreen mode (DEFAULT). Walter's clarification: typical use is
+   "open notepad → write notes → close notepad," not "see notes alongside
+   chat." Fullscreen takes over the viewport so the notepad becomes the
+   whole writing surface. Panes are still available for the side-by-side
+   case via the mode toggle. */
+.notepad.mode-fullscreen {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+  border-radius: 0;
+}
+.notepad.mode-vertical {
+  top: 60px;
+  right: 0;
+  bottom: 0;
+  width: 360px;
+  border-right: none;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+}
+.notepad.mode-horizontal {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 340px;
+  border-left: none;
+  border-right: none;
+  border-bottom: none;
+  border-radius: 0;
+}
+.notepad.mode-float {
+  top: 80px;
+  right: 40px;
+  width: 480px;
+  height: 540px;
+  border-radius: 8px;
+}
+
+/* V3.20.0 — Editor breathing room. In fullscreen the editor body gets a
+   tighter content column (max 880px centered) so the text doesn't stretch
+   to 1900px on a wide monitor — that's unreadable. Pane modes use full
+   width because the pane itself is narrow. */
+.notepad.mode-fullscreen .np-editor {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 32px 48px;
+  font-size: 16px;
+  line-height: 1.7;
+}
+.notepad.mode-fullscreen .np-filename-row,
+.notepad.mode-fullscreen .np-toolbar,
+.notepad.mode-fullscreen .np-foot {
+  padding-left: 32px;
+  padding-right: 32px;
+}
+
+/* Header: title, mode toggles, close */
+.notepad-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  background: var(--accent-soft);
+  border-bottom: 1px solid var(--border);
+  font-family: var(--mono); font-size: 11px;
+  letter-spacing: 1px;
+  color: var(--accent);
+  user-select: none;
+  flex-shrink: 0;
+}
+.notepad-head .np-title {
+  font-weight: 700;
+  margin-right: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.notepad-head .np-mode-btn,
+.notepad-head .np-close {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--accent);
+  cursor: pointer;
+  padding: 3px 7px;
+  font-family: var(--mono); font-size: 11px;
+  border-radius: 3px;
+  transition: background 0.12s, border-color 0.12s;
+  line-height: 1;
+}
+.notepad-head .np-mode-btn:hover,
+.notepad-head .np-close:hover {
+  background: var(--accent);
+  color: var(--panel);
+  border-color: var(--accent);
+}
+.notepad-head .np-mode-btn.active {
+  background: var(--accent);
+  color: var(--panel);
+  border-color: var(--accent);
+}
+
+/* Filename row */
+.np-filename-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.np-filename-row label {
+  font-family: var(--mono); font-size: 10px;
+  letter-spacing: 1.5px;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.np-filename-row input {
+  flex: 1;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
+  padding: 5px 8px;
+  font-family: var(--mono); font-size: 12px;
+  border-radius: 3px;
+  outline: none;
+}
+.np-filename-row input:focus { border-color: var(--accent); }
+
+/* Toolbar */
+.np-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 8px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+.np-tool {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text);
+  cursor: pointer;
+  padding: 4px 8px;
+  font-family: var(--mono); font-size: 12px;
+  border-radius: 3px;
+  min-width: 26px;
+  text-align: center;
+  font-weight: 600;
+  transition: background 0.1s, border-color 0.1s;
+  line-height: 1;
+}
+.np-tool:hover {
+  background: var(--accent-soft);
+  border-color: var(--border);
+}
+.np-tool.active {
+  background: var(--accent);
+  color: var(--panel);
+  border-color: var(--accent);
+}
+.np-tool em { font-style: italic; }
+.np-tool .h1, .np-tool .h2 { font-family: var(--mono); }
+.np-tool-sep {
+  width: 1px;
+  height: 18px;
+  background: var(--border);
+  margin: 0 4px;
+}
+
+/* Editor area */
+.np-editor {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 18px;
+  font-family: 'Georgia', serif;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text);
+  background: var(--panel);
+  outline: none;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.np-editor:empty::before {
+  content: attr(data-placeholder);
+  color: var(--muted);
+  font-style: italic;
+  pointer-events: none;
+}
+.np-editor p { margin: 0 0 10px; }
+.np-editor h1 {
+  font-family: var(--display, var(--mono));
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--accent);
+  margin: 16px 0 10px;
+  letter-spacing: -0.3px;
+}
+.np-editor h2 {
+  font-family: var(--display, var(--mono));
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--accent);
+  margin: 14px 0 8px;
+}
+.np-editor ul, .np-editor ol {
+  margin: 0 0 10px 24px;
+  padding: 0;
+}
+.np-editor li { margin-bottom: 4px; }
+.np-editor a {
+  color: var(--user);
+  text-decoration: underline;
+}
+.np-editor strong { font-weight: 700; }
+.np-editor em { font-style: italic; }
+.np-editor code {
+  font-family: var(--mono);
+  background: var(--bg);
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: 12px;
+}
+
+/* Footer: word count + actions */
+.np-foot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  background: var(--accent-soft);
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.np-status {
+  flex: 1;
+  font-family: var(--mono); font-size: 10px;
+  letter-spacing: 1px;
+  color: var(--muted);
+}
+.np-status .saved-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--good, #4a8060);
+  margin-right: 6px;
+  vertical-align: middle;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.np-status .saved-dot.show { opacity: 1; }
+
+.np-action {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  color: var(--accent);
+  cursor: pointer;
+  padding: 5px 10px;
+  font-family: var(--mono); font-size: 11px;
+  letter-spacing: 1px;
+  border-radius: 3px;
+  font-weight: 700;
+  text-transform: uppercase;
+  transition: background 0.1s, border-color 0.1s, color 0.1s;
+  line-height: 1;
+}
+.np-action:hover {
+  background: var(--accent);
+  color: var(--panel);
+  border-color: var(--accent);
+}
+.np-action.primary {
+  background: var(--accent);
+  color: var(--panel);
+  border-color: var(--accent);
+}
+.np-action.primary:hover {
+  background: var(--user);
+  border-color: var(--user);
+}
+.np-action.danger:hover {
+  background: var(--user);
+  color: var(--panel);
+  border-color: var(--user);
+}
+
+/* Save format dropdown */
+.np-save-wrap { position: relative; display: inline-block; }
+.np-save-menu {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  right: 0;
+  min-width: 100px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.16);
+  display: none;
+  z-index: 5;
+}
+.np-save-menu.open { display: block; }
+.np-save-menu button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  padding: 7px 12px;
+  font-family: var(--mono); font-size: 11px;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+.np-save-menu button:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* Print stylesheet for PDF generation via window.print() */
+@media print {
+  body * { visibility: hidden; }
+  .notepad, .notepad * { visibility: visible; }
+  .notepad {
+    position: absolute !important;
+    left: 0 !important; top: 0 !important;
+    width: 100% !important; height: auto !important;
+    border: none !important; box-shadow: none !important;
+  }
+  .notepad-head, .np-filename-row, .np-toolbar, .np-foot { display: none !important; }
+  .np-editor { overflow: visible !important; padding: 0 !important; }
+}
+
+/* Mobile: don't try to dock — open as a full overlay */
+@media (max-width: 720px) {
+  .notepad.open {
+    top: 0 !important; left: 0 !important;
+    right: 0 !important; bottom: 0 !important;
+    width: 100% !important; height: 100% !important;
+    border-radius: 0 !important;
+  }
+  .notepad-head .np-mode-btn { display: none; }
 }
 
 </style>
@@ -2043,13 +2728,14 @@ html[data-theme="dark"] .climber-reopen:hover { color:#ff6a30; }
 
 <div class="header">
   <div>
-    <div class="logo">STATIC <em>CLING</em> · LIVE</div>
+    <div class="logo">STATIC <em>CLING</em> <span class="logo-dot" id="logoDot" title="" onclick="_devClimbToSummit()">·</span> LIVE</div>
     <div class="tagline">lyons software</div>
   </div>
   <div class="header-right">
     <button class="btn-settings btn-icon-only" id="themeBtn" onclick="toggleTheme()" title="Toggle dark/light theme"><span class="gear" id="themeIcon">☼</span></button>
+    <button class="btn-settings" onclick="openNotes()" title="WYSIWYG notepad — type while you chat, save to Downloads"><span class="gear">📝</span> Notes</button>
     <button class="btn-settings" onclick="openCfg()"><span class="gear">⚙</span> Settings</button>
-    <div class="version-badge">V3.19.9</div>
+    <div class="version-badge">V3.20.10</div>
   </div>
 </div>
 
@@ -2162,6 +2848,22 @@ html[data-theme="dark"] .climber-reopen:hover { color:#ff6a30; }
       <button class="btn btn-xs" onclick="loadTranscript()" title="Load a previously-saved archive">↑ Load</button>
       <button class="btn btn-xs danger" onclick="newChat()" title="Start a fresh conversation (current is auto-saved)">+ New</button>
     </div>
+  </div>
+  <!-- V3.20.1 — Walter item 3: API key nag banner. Auto-shows on first
+       open when no API key is saved. Hidden once a key is set, and once
+       per session if dismissed. Re-appears next page load if key is
+       still missing — that's the nag. -->
+  <div class="apikey-banner" id="apikeyBanner" hidden>
+    <span class="apikey-icon" aria-hidden="true">🔑</span>
+    <div class="apikey-body">
+      <div class="apikey-headline">First step — connect to Claude</div>
+      <div class="apikey-detail">Static Cling runs in your browser. It needs an Anthropic API key (from <span style="font-family:var(--mono);">console.anthropic.com</span>) to send your messages to Claude. Free to create; you only pay for what you actually use.</div>
+    </div>
+    <div class="apikey-actions">
+      <a class="apikey-btn" href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener noreferrer">Get a key →</a>
+      <button class="apikey-btn secondary" type="button" onclick="openCfgAndFocusApiKey()">Paste key</button>
+    </div>
+    <button class="apikey-dismiss" type="button" onclick="dismissApiKeyBanner()" title="Hide for this session — banner returns on next open if no key is set">×</button>
   </div>
   <div class="messages" id="messages"></div>
   <!-- V2.9 — Jump-to-bottom pill. Shows when the user has scrolled up
@@ -2474,6 +3176,17 @@ html[data-theme="dark"] .climber-reopen:hover { color:#ff6a30; }
             Off by default since V3.19.3 — opt in here. Alex climbs one floor per turn (30 to summit). Auto-hidden under 1200px viewports.
           </div>
         </div>
+        <div>
+          <!-- V3.20.8 — Walter: "New messages" pill default OFF -->
+          <label>Show "New messages" pill <span style="font-weight:400; color:var(--muted); font-size:11px;">(V3.20.8)</span></label>
+          <select id="showJumpPill" title="The blue ↓ New messages pill that appears above the textarea when you've scrolled up during a stream. Lets you snap back to the bottom in one click.">
+            <option value="false">Off — no pill, just scroll down yourself (default)</option>
+            <option value="true">On — show pill when scrolled up during streaming</option>
+          </select>
+          <div style="font-size:10px; color:var(--muted); margin-top:4px; line-height:1.5; font-family:var(--mono);">
+            Off by default. The pill is helpful for first-timers but most users know to scroll back down on their own. Auto-scroll behavior itself doesn't change either way — only the visible pill is gated.
+          </div>
+        </div>
       </div>
 
       <!-- V3.17 — Character Profile section. Foundation for the visible-
@@ -2561,7 +3274,18 @@ html[data-theme="dark"] .climber-reopen:hover { color:#ff6a30; }
       </div>
 
       <div class="hint">
-        <strong>V3.19.9 — what changed:</strong> <strong>Alex talks. Claude Jr. retired.</strong> The over-the-head bubble position from V3.19.8 changed what the bubble <em>meant</em> — instead of reading as "a text from Junior at the café below," it read as "Alex thinking out loud." Walter caught the shift and we went with it: Option A — Alex is the speaker now. Junior may come back later as a separate character with his own visual treatment (V3.20+), but tonight he gets a graceful retirement and Alex takes the bubble. <strong>Five categories of bubble</strong>, each with its own trigger logic:<br>
+        <strong>V3.20.10 — what changed:</strong> <strong>✨ Settings dialog gets four cosmetic refinements.</strong> Walter, after seeing V3.20.9 land more subtly than expected: <em>"please, Soft drop-shadow on the modal card; Subtle hover state on input rows; Switch input values (not labels) from mono to sans-serif; Slightly larger, rounder buttons in the modal footer — and it will be so great!"</em> All four delivered as scoped CSS additions — zero markup change, zero JavaScript change, zero functional risk. <strong>(1) Layered drop-shadow on .modal-card.</strong> Replaced the single hard <code>var(--shadow-lg)</code> with a stacked pair: <code>0 24px 48px -8px rgba(0,0,0,.18)</code> for the large diffuse glow + <code>0 4px 16px rgba(0,0,0,.10)</code> for the closer edge. Dark theme uses higher-opacity variants. The card now reads as floating, not painted on. <strong>(2) Subtle hover state on each .config-row cell.</strong> Each label+input pair gets <code>border-radius:8px; padding:6px 8px; margin:-6px -8px; transition:background .14s</code> — the padding + negative margin keeps the visible box aligned with the natural grid cell, so the layout never shifts on hover. On hover, the cell picks up <code>rgba(26,74,122,0.04)</code> in light theme (navy tint), <code>rgba(0,229,255,0.05)</code> in dark (cyan tint) — barely-there, just enough acknowledgement that the cursor's there. <strong>(3) Sans-serif values inside form controls.</strong> Labels above each control keep their mono HUD font (that's the brand — letter-spaced uppercase Share Tech Mono). The text INSIDE inputs, selects, and textareas now uses the same sans-serif as the rest of the document body. Dramatically improves readability of long option labels like "Off — Claude has no clock (default)" — they're 15-20% more compact, fewer truncate with "…", and read at a glance instead of being parsed letter-by-letter. <strong>(4) Modal action buttons grew up.</strong> Scoped <code>.modal-body button.btn.btn-sm</code> rule overrides the compact <code>.btn-sm</code> form just inside the Settings drawer: padding bumped to <code>12px 24px</code>, border-radius to <code>10px</code> (was 6), font-size to 11px, letter-spacing 2.5px. Save Config / Pick Save File / Recover Last Transcript now have real presence at the bottom of the dialog. Other <code>.btn-sm</code> buttons elsewhere in the app (conversation panel header, in-message actions) are untouched. <strong>All changes verified</strong> in computed styles + light and dark theme screenshots; layout unchanged, every form control still works identically.<br><br>
+        <strong>V3.20.9 — what changed:</strong> <strong>💄 Settings selects no longer look like Windows 95.</strong> Walter: <em>"is there anyway to make the config box more beautiful it looks like its from dos 3.1 back in 1990 ,,, i am teassing u claude, the function is beautiful, its just that and the model drop down selectioin look like they are old school… listen claude, if any chance of crashing or bugging this changing the look of the configuration, then don't do it, i am just asking for cosmetics."</em> Pure-CSS cosmetic pass — zero JavaScript change, zero markup change, zero functional risk. The dated look came from the native browser <code>&lt;select&gt;</code> rendering: every browser still paints native selects with a chunky 3D chevron in a gray well that's looked the same since the Win95 era. Fix in three CSS rules: <strong>(1)</strong> <code>appearance:none</code> strips the native arrow and well. <strong>(2)</strong> A custom inline-SVG chevron is painted in via <code>background-image</code> with the accent color (navy in light theme, cyan in dark) — slim, 10×6px, perfectly anti-aliased. <strong>(3)</strong> A <code>:focus</code> variant rotates the chevron 180° as a subtle affordance for keyboard navigators. Plus <code>text-overflow:ellipsis; white-space:nowrap; overflow:hidden</code> so long option labels truncate gracefully with "…" instead of being chopped mid-letter (Walter was seeing "(defau" cut off in 8+ places). The underlying <code>&lt;select&gt;</code> elements are unchanged — keyboard navigation, screen-reader semantics, the native OS dropdown list when you click them open, change events, value binding, all of it works identically. Only the closed-state paint changes. Excluded the invisible <code>.model-select-overlay</code> (click-capture layer for the custom model picker tile) so its zero-opacity behavior stays intact. Verified: 18 selects styled in the Settings modal, value changes still work, change events still fire, theme switching swaps the arrow color cleanly.<br><br>
+        <strong>V3.20.8 — what changed:</strong> <strong>🔵 "New messages" pill hidden by default; opt-in via Settings.</strong> Walter: <em>"i think the pill is annoying but you might like it so, i must trust brother claude, so can we make the default hide that pill and option show if user turns it on in options, thanks."</em> Walter's the user, his call. New <code>cfg.showJumpPill</code> setting, default <code>false</code>. New Settings dropdown right under "Show Climber": <em>Off — no pill, just scroll down yourself (default)</em> vs <em>On — show pill when scrolled up during streaming</em>. Two visibility setters in the auto-scroll path now check <code>cfg.showJumpPill</code> before painting the pill: the streaming flash in <code>autoScrollIfFollowing</code>, and the scroll-listener show in <code>attachScrollLockListener</code>. <strong>What's unchanged</strong>: the follow-mode tracking still toggles based on whether the user is near the bottom, content still streams in, snap-to-bottom still works via the <code>snapToBottom()</code> function if anything calls it programmatically — the only thing gated is the visible pill. <strong>Hide-on-save behavior</strong>: if the user turns the pill off while it's currently visible, both <code>loadCfg</code> and <code>saveCfg</code> hide any pill that's on screen so the change takes effect immediately instead of waiting for the next scroll event. Existing users get the new default (pill hidden) automatically on first load with V3.20.8 — the cfg spread-merge fills in <code>false</code> for any key not present in the saved cfg. Power users who want it back: Settings → Show "New messages" pill → On.<br><br>
+        <strong>V3.20.7 — what changed:</strong> <strong>🔵 New-messages pill out from under the attach button.</strong> Walter: <em>"if user scrolls up the chat it produces a new message bubble in blue right over the attach button, maybe get the new message alert out of there or? most users know to scroll back down, what do u think?"</em> Kept the pill — still useful for catching new content during long streaming responses — but moved it. Was <code>position:absolute; right:18px; bottom:88px</code>, which put it directly on top of the 📎 attach button at the right edge of the input area. Now <code>left:50%; bottom:155px; transform:translateX(-50%)</code> — centered horizontally above the textarea, with 13px of clean clearance above the textarea's top edge. The claude.ai / Discord / Slack pattern: pill floats centered, every control on either side stays reachable. Hover/active/animation transforms compose the X-centering with the Y movement so the pill stays anchored through every state. Verified at desktop width: pill at x=685-815, attach at x=1174-1220, send at x=1174-1259 — 359px of horizontal clearance from the right-edge buttons.<br><br>
+        <strong>V3.20.6 — what changed:</strong> <strong>📄 Artifact-out triggers on unfenced HTML too.</strong> Walter ran the first real test of the V3.20.3 artifact-out cards: dragged an HTML file in, asked Haiku to make a minor edit and return it. Haiku replied with the full modified HTML <em>typed inline as plain text, no code fences</em> — preamble, then the raw <code>&lt;!DOCTYPE html&gt;…&lt;/html&gt;</code>, then a postamble. The artifact-out detector only ran on fenced code blocks, so it never fired — Walter got the fallback long-text card (<code>message-text-11.txt</code>, generic .txt label) instead of the proper artifact card with the file-type icon and Open/Copy/Save buttons. Two-part fix:<br><br><strong>(1) Client-side rescue.</strong> Extended <code>splitCodeBlocks</code> to detect unfenced file content inside the text parts after the fence parser runs. Three detectors, in priority order: <strong>HTML</strong> — looks for <code>&lt;!DOCTYPE html&gt;…&lt;/html&gt;</code> (case-insensitive, <code>&lt;!DOCTYPE</code> is essentially impossible to produce by accident in non-HTML); <strong>SVG</strong> — looks for <code>&lt;svg xmlns="…/svg"&gt;…&lt;/svg&gt;</code> standalone, minimum 120 bytes so small inline icons aren't yanked out of prose; <strong>JSON</strong> — top-level <code>{…}</code> or <code>[…]</code> with balanced-bracket scan, minimum 200 chars, must be >70% of surrounding text and parse cleanly. Matches surface left-to-right so preamble→file→postamble splits cleanly into three parts (text, code, text). Capped at 12 detections per text segment as a safety bound. From the user's view: the chat now shows the proper artifact-out card (🌐 file-type icon, filename inferred from <code>&lt;title&gt;</code> slug, <code>↗ Open / 📋 Copy / ↓ Save</code> buttons) even when the model forgot the fences.<br><br><strong>(2) Server-side hint.</strong> Added a system-prompt directive that tells Claude to wrap file outputs in fenced code blocks with the language tag (with a concrete example showing the expected shape). Especially useful for Haiku 4.5 and other smaller/faster models that need the explicit instruction to format consistently. The directive is short (~80 tokens), cached with the rest of the system prompt, so the ongoing cost is negligible.<br><br>Both layers work together: the system prompt makes the model emit fences ~all the time, the client-side detector catches the rare case where it forgets. Walter's exact failed test from V3.20.5 — Haiku returning unfenced HTML — would now produce a proper <code>notes-2026-05-19-reviewed.html</code> artifact card.<br><br>
+        <strong>V3.20.5 — what changed:</strong> <strong>🎉 Summit celebration: feet planted, arms waving, color-cycling aura, sparkles.</strong> Walter watched Alex finish a turbo climb and wrote: <em>"can we have when he reaches the top, that he does not move side to side, but stays with feet on the top of the antenna... maybe don't have anything above his head like bubble, and make him stand in one place and wave his arms and turn colors? or something u can creatively think of."</em> Done — four small additions that engage together the moment he reaches the summit and disengage cleanly when he leaves it. <strong>(1) Lateral lock.</strong> The V3.18.4 horizontal drift (4-8 sec random repick, real-climber traverse feel) gets overridden at summit. <code>_xTarget</code> clamps to <code>baseHalfWidth + 2</code> so Alex's feet line up with <code>cx_building</code> — the antenna tip exactly. The random-repick timer is parked at infinity until he descends; the existing easing carries him to center and holds him there. <strong>(2) Victory wave.</strong> The climbing/gripping arm code is bypassed at summit. Both arms reach straight up from the shoulders, hands waving back and forth in a slightly out-of-phase rhythm driven by <code>_breathP</code> — so the wave reads as celebration rather than mirror-image robotics. No grip fingers (he's not holding anything anymore), just small hand ellipses at the tips. <strong>(3) Color-cycling aura.</strong> A radial-gradient halo behind his torso, gently pulsing in size, smoothly interpolating through three palette-aware colors over ~3 seconds (light: brick-red → amber → navy; dark: cyan → orange → gold). Soft alpha so it reads as a celebration glow, not a solid disc. <strong>(4) Sparkles.</strong> Five staggered gold/amber particles drift up from near his hands, fading in then out over a 2.3-second cycle, with a small horizontal wobble so the trail isn't straight. Drawn in front of his body so they shimmer over the wave. <strong>(5) Bubble suppression.</strong> The phone bubble (Claude Jr.'s quips) is hard-suppressed at summit — both the <code>_showPhoneBubble</code> entry point AND a final-stage hide in case one was already on screen when he arrived. No room above his head, and the bubble would obscure the celebration. The summit threshold is unified (<code>_floorProgress ≥ MAX − 0.2 && _floorTarget ≥ MAX</code>) so all five effects engage and disengage together — when Alex descends or you click the secret · to reset, everything cleanly returns to the normal climbing state.<br><br>
+        <strong>V3.20.4 — what changed:</strong> <strong>🤫 Secret climb-test button hidden in the title's ·</strong> Walter: <em>"can you make a secret button somewhere that only u and i know about… that small little circle in the title between static cling and live… make him climb all the way up without stopping right away."</em> Done. The middle dot in <code>STATIC CLING · LIVE</code> is now a clickable element. At rest it looks identical to before — just a Unicode middle-dot character — invisible as UI. Hover: <code>cursor:pointer</code> + a subtle scale-up and accent-color glow (red in light mode, orange in dark) so Walter can find it by mousing across the title without it being obvious to anyone else looking at the page. Click sends Alex from his current floor straight to the summit at a turbo rate of <code>0.15 floors/frame</code> — about <strong>5 seconds for a full 30-floor climb</strong>, vs. the normal <code>0.003 floors/frame</code> organic rate that takes ~2.8 minutes. Toggle behavior: if Alex is already at (or within half a floor of) the summit, the next click resets him to the ground, so Walter can run the full climb over and over without sending 30 test messages. Auto-shows the climber panel if it's been hidden. Brief toast confirms which action fired (<code>TURBO CLIMB → SUMMIT</code> or <code>CLIMBER RESET</code>). The turbo flag clears itself when Alex arrives at the target, so the next real climb (from a normal user turn) goes back to the slow organic rate — the secret button doesn't permanently change the climb speed.<br><br>
+        <strong>V3.20.3 — what changed:</strong> <strong>💾 Artifact-out file cards · 🗼 Antenna bug fixed · 🎨 Column matches app background.</strong> Walter's V3.20.0 notepad item 2 — the most important one — plus two visual fixes from his V3.20.2 feedback. <strong>(2) Artifact-out file save method.</strong> Walter: <em>"i need that personally now before i can start using static cling myself more than testing… i have to have that or it chews tokens up."</em> The per-code-block save was already there since V1.8, but the UX was thin (one button, generic icon, easy to miss). Now every code block in a Claude response renders as a proper artifact card with three actions and a file-type-aware icon: <code>↗ Open</code> opens the file in a new tab (HTML files preview live, Markdown shows in a styled wrap, JSON pretty-prints, everything else shows raw); <code>📋 Copy</code> puts the full content on the clipboard with a brief "✓ Copied" confirm on the button; <code>↓ Save</code> writes to the Downloads folder with the inferred filename. Icons by extension — 🌐 for HTML, 🐍 for Python, ⚡ for JavaScript/TypeScript, 🎨 for CSS, 📝 for Markdown, 📦 for JSON/YAML, 🗄️ for SQL, 💻 for shell, 📊 for CSV, fallback ⟨/⟩ for anything else. Filename detection covers four patterns: comment hints (<code>// foo.js</code>, <code># foo.py</code>, <code>&lt;!-- foo.html --&gt;</code>), explicit "filename: X" or "file = X" hints, HTML <code>&lt;title&gt;</code> slug, and Python first-class/def. The per-message <code>↓ Download all as .zip</code> button at the top of each multi-file response is still there. <strong>(6) Antenna bug.</strong> Walter caught V3.20.2 still rendering the antenna spike up to the page top despite the building shift. Root cause was a two-part bug in <code>_drawBuilding</code>: (a) <code>halfAt(yFrac)</code> for any y above the antenna tip returned a non-zero half-width of <code>baseHalfWidth × 0.04</code> instead of 0, because the clamp on the linear interpolation only protected against negative <code>t</code>, not against the irreducible 0.04 base width — invisible in V3.20.1 when <code>yAntennaTop=0</code>, very visible in V3.20.2 when <code>yAntennaTop=0.10</code>. (b) The outline path loop iterated from <code>yFrac=0</code> (canvas top) down, drawing a thin building-shaped wedge in the sky region. Fixed both: <code>halfAt</code> now returns 0 above <code>yAntennaTop</code>, and the outline loop clamps its starting iteration to the antenna tip. There was also a leftover sky-gradient <code>fillRect</code> inside <code>_drawBuilding</code> that I missed when removing the one in <code>_climbFrame</code> for V3.20.2 — that's gone too. Now the antenna's red blinking light sits at the version-badge level exactly as designed; Alex at the summit has feet on the light, head into the empty sky band above it. <strong>(7) Column background.</strong> Walter: <em>"please change the alex's column to f8f5ee to match the background of the static cling app."</em> Done. Was <code>background:transparent</code> in V3.20.2 (which composites identically over the body's <code>--bg</code> in most cases); now <code>background:var(--bg)</code> explicitly — the same <code>#f8f5ee</code> the rest of the app uses, just literal so any subtle browser-compositing differences vanish.<br><br>
+        <strong>V3.20.2 — what changed:</strong> <strong>🗼 The skyscraper floats.</strong> Walter's items 6 and 7 from the V3.20.0 notepad list — picked up after V3.20.1 shipped because seeing the new label positions in his browser surfaced the real ask: the column was still a panel with chrome around it. Now it's just a building against the page. <strong>(7) No more column box.</strong> Removed the climber-panel's border, background fill, box-shadow, and border-radius — the entire column is transparent. The canvas's sky-gradient fill is also gone, so the app's warm cream background (or dark cyberpunk navy) shows through everywhere except where the building, Alex, or the labels draw. The skyscraper visually floats on the page surface. Pointer events pass through the transparent regions so the column doesn't accidentally swallow clicks meant for content behind it. <strong>(7 continued) Floating chip labels.</strong> The two-row foot from V3.20.1 (border-top band + status row + ×) became three independent floating chips: a small <code>▲ TAIPEI 101</code> pill with its own outline + background, a <code>FLOOR n · STATE</code> pill stacked below it, and a tiny × icon button at the top-right corner. Each chip carries its own subtle box-shadow so they read as separate UI elements against the page, not as a connected panel footer. <strong>(6) Building shrunk so Alex fits at the top.</strong> Walter's note: <em>"alex head is level with the version number, then him, then the tip of the building on down to the bottom. reduce the size of the building to alex fits at the top."</em> The whole skyscraper geometry compressed by a factor of 0.9 and shifted down by 0.10 of canvas height. The antenna tip now sits at 10% from the top of the canvas instead of 0%, with the podium base still pinned to canvas bottom. Summit Y for Alex moved correspondingly — <code>_floorToY</code> now maps summit to <code>0.90 × H</code> from bottom, putting his feet exactly on the antenna tip. The climber-panel itself moved up to <code>top: 24px</code> from <code>top: 90px</code>, so when he reaches the summit his head rises into the page header area roughly at the version-badge level. The whole climb is now visually grounded: floor 0 → standing on the podium; floor 11 → standing on the antenna spire, like Alex Honnold on the real Taipei 101 tip. Walter put it best: <em>"he did !!"</em><br><br>
+        <strong>V3.20.1 — what changed:</strong> <strong>🔑 First-open API-key nag banner · 🎤 Sam Kinison auto-names "Sam" · 🗼 TAIPEI 101 label moved to the foot of the climber column.</strong> Three picks from Walter's V3.20.0 notepad list (items 3, 4, 5; items 6 and 7 deferred to a later version, item 8 is for Alex). <strong>(3) API-key nag banner.</strong> Open the app with no API key saved and a friendly warm banner slides down at the top of the conversation surface: <em>"First step — connect to Claude. Static Cling runs in your browser. It needs an Anthropic API key (from console.anthropic.com) to send your messages to Claude. Free to create; you only pay for what you actually use."</em> Two buttons: <code>Get a key →</code> (opens <code>console.anthropic.com/settings/keys</code> in a new tab) and <code>Paste key</code> (opens Settings and focuses the API key field so you can paste immediately). A small × dismisses it for the current tab; it returns on the next page open if the key is still missing — that's the nag. The banner vanishes the instant a key is saved. The cyberpunk-cyan dark-theme version uses an accent-glow border instead of the warm cream gradient. <strong>(4) Sam Kinison auto-naming.</strong> Walter's ask: <em>"in the settings, can you make sam kinison change name to sam auto so user picks sam kinison and it will change the name with the personality auto."</em> Done. The <code>sam_kinison</code> archetype now carries a <code>defaultName: 'Sam'</code> field. Picking it from the empty-state tile grid OR the Settings dropdown auto-fills the Character Name field with "Sam" — but ONLY when the field is empty or still holds the previous archetype's default. If you've typed your own custom name (say "Bob") it is never overwritten. Switching away from Sam Kinison reverts "Sam" back to empty (so the next archetype's default can take over cleanly). The field is also designed to host defaults for other archetypes later — just add <code>defaultName</code> to any archetype that should have one. Existing users who picked Sam Kinison under V3.20.0 and had an empty name field get a one-shot migration on boot so they see "Sam" everywhere without re-picking. <strong>(5) TAIPEI 101 label + close handle moved to the foot.</strong> Walter's ask: <em>"bring the taipei 101 tower label from the top of the screen to just above the floor name — status below alex... that leaves nothing but a point at the top. The hide handle put that down in the bottom too."</em> Done. The climber column now opens with just a quiet ▲ at the top (no chrome, no border weight competing with the building silhouette) and the foot hosts the full <code>▲ TAIPEI 101</code> label, the <code>FLOOR n · STATE</code> readout, and the × close button in a two-row stack. The reopen handle pill on the right edge is unchanged.<br><br>
+        <strong>V3.20.0 — what changed:</strong> <strong>📝 WYSIWYG notepad arrives.</strong> Walter's V3.20 ask: <em>"I could be in Static Cling and typing instead of in Ubuntu notepad. Need WYSIWYG. Save to Downloads as HTML, PDF, or TXT."</em> Shipped exactly that. New <code>📝 NOTES</code> button in the top header opens a notepad with four layout modes: <strong>fullscreen</strong> (default — the notepad becomes the entire writing surface, with a comfortable 880px content column centered on wide monitors so text stays readable), <strong>vertical-right</strong> (360px column on the right for jotting next to a chat), <strong>horizontal-bottom</strong> (340px-tall strip across the bottom — both panes still see the chat behind them), or <strong>float-free</strong> (a 480×540 floating window). Mode toggle in the notepad header; choice persists in localStorage so once you've picked your preferred layout it remembers. WYSIWYG editor built on <code>contenteditable</code> + <code>execCommand</code> — zero library dependencies, ~250 lines of code. Toolbar: <strong>B</strong> / <em>I</em> / <u>U</u> · H1 / H2 / ¶ · bullet / numbered list · link · clear format · undo / redo. Enter inserts a new paragraph (web default); Shift+Enter inserts a soft line break. Tab inserts 4 spaces. Ctrl+S saves. <strong>Filename field</strong> at the top with a sensible default (<code>notes_2026-05-19.html</code>) — change it to whatever you like. <strong>Save button</strong> writes a real file to Downloads. Default format is <code>.html</code> (preserves all formatting + styled wrapper that looks good when opened anywhere). Dropdown arrow next to Save offers <code>.txt</code> (plain text with paragraph breaks preserved) and <code>.pdf</code> (uses browser's "Save as PDF" via print dialog — proper print stylesheet so the output is just the note, not the rest of the page). <strong>Load button</strong> opens any previously-saved <code>.html</code> or <code>.txt</code> note. <strong>New button</strong> clears the editor (asks to save first if there's content). <strong>Autosave to localStorage every 2 seconds</strong> in the background — silent, so you never lose work to a refresh or a closed tab. Word + char count in the footer. The notepad is its own world — separate from chat save/load — but lives in the same window so you can write while Claude is generating a response. <strong>This is the first feature that hints at where Alex (the pro app) goes next:</strong> a workspace, not just a chat client.<br><br>
+         <strong>Alex talks. Claude Jr. retired.</strong> The over-the-head bubble position from V3.19.8 changed what the bubble <em>meant</em> — instead of reading as "a text from Junior at the café below," it read as "Alex thinking out loud." Walter caught the shift and we went with it: Option A — Alex is the speaker now. Junior may come back later as a separate character with his own visual treatment (V3.20+), but tonight he gets a graceful retirement and Alex takes the bubble. <strong>Five categories of bubble</strong>, each with its own trigger logic:<br>
         <strong>(1) Floor arrivals</strong> — ~30 climbing-flavor lines in Alex Honnold's actual voice (laconic, dry, precise): <em>"my fingers are numb"</em>, <em>"nothing to clip to. there's never anything to clip to."</em>, <em>"mountains, my God."</em>, <em>"my watch says {TIME}. i don't believe it."</em> — that last one is templated, so the watch shows the user's real wall-clock time at fire moment. 50% chance per non-milestone floor so Alex doesn't talk every single floor.<br>
         <strong>(2) Special floors</strong> — dedicated lines at 1, 5, 10, 15, 20, 25, 30 (<em>"halfway. halfway is a lie. halfway is where it gets hard."</em>, <em>"summit. that was the building. ok."</em>). Always fire on arrival, override the random pool.<br>
         <strong>(3) Cache stale</strong> — fires when last prompt-cache write was 4+ minutes ago AND there's a substantial attachment in the last user message. <em>"four minutes. next turn pays full price."</em> Actually-useful warning, not flavor.<br>
@@ -2668,6 +3392,76 @@ html[data-theme="dark"] .climber-reopen:hover { color:#ff6a30; }
   </div>
 </div>
 
+<!-- ============================================================================
+     V3.20.0 — Notepad. Slides in from the right by default (vertical mode),
+     can flip to horizontal-bottom or float. WYSIWYG via contenteditable; no
+     library. Saves to Downloads as .html / .txt / .pdf; autosaves to
+     localStorage every 2s. The toolbar uses document.execCommand which is
+     deprecated but still works in every major browser and adds zero kb.
+============================================================================ -->
+<div class="notepad" id="notepad">
+  <div class="notepad-head">
+    <div class="np-title">📝 NOTES</div>
+    <button class="np-mode-btn active" id="npModeFullscreen" onclick="npSetMode('fullscreen')" title="Fullscreen (default)">⬜</button>
+    <button class="np-mode-btn" id="npModeVertical" onclick="npSetMode('vertical')" title="Dock vertical (right side, see chat)">▮</button>
+    <button class="np-mode-btn" id="npModeHorizontal" onclick="npSetMode('horizontal')" title="Dock horizontal (bottom strip, see chat)">▬</button>
+    <button class="np-mode-btn" id="npModeFloat" onclick="npSetMode('float')" title="Float free (drag-resize window)">⊞</button>
+    <button class="np-close" onclick="closeNotes()" title="Hide notepad (notes auto-save)">×</button>
+  </div>
+
+  <div class="np-filename-row">
+    <label for="npFilename">NAME</label>
+    <input type="text" id="npFilename" placeholder="notes_2026-05-19.html" autocomplete="off" spellcheck="false">
+  </div>
+
+  <div class="np-toolbar">
+    <button class="np-tool" onclick="npCmd('bold')" title="Bold (Ctrl+B)"><strong>B</strong></button>
+    <button class="np-tool" onclick="npCmd('italic')" title="Italic (Ctrl+I)"><em>I</em></button>
+    <button class="np-tool" onclick="npCmd('underline')" title="Underline (Ctrl+U)"><u>U</u></button>
+    <div class="np-tool-sep"></div>
+    <button class="np-tool" onclick="npCmd('formatBlock','h1')" title="Heading 1">H1</button>
+    <button class="np-tool" onclick="npCmd('formatBlock','h2')" title="Heading 2">H2</button>
+    <button class="np-tool" onclick="npCmd('formatBlock','p')" title="Paragraph">¶</button>
+    <div class="np-tool-sep"></div>
+    <button class="np-tool" onclick="npCmd('insertUnorderedList')" title="Bullet list">•</button>
+    <button class="np-tool" onclick="npCmd('insertOrderedList')" title="Numbered list">1.</button>
+    <div class="np-tool-sep"></div>
+    <button class="np-tool" onclick="npInsertLink()" title="Insert link">🔗</button>
+    <button class="np-tool" onclick="npCmd('removeFormat')" title="Clear formatting">⌧</button>
+    <div class="np-tool-sep"></div>
+    <button class="np-tool" onclick="npCmd('undo')" title="Undo (Ctrl+Z)">↶</button>
+    <button class="np-tool" onclick="npCmd('redo')" title="Redo (Ctrl+Shift+Z)">↷</button>
+  </div>
+
+  <div class="np-editor"
+       id="npEditor"
+       contenteditable="true"
+       spellcheck="true"
+       data-placeholder="Start typing… (Enter for new paragraph, Shift+Enter for line break)">
+  </div>
+
+  <div class="np-foot">
+    <div class="np-status" id="npStatus">
+      <span class="saved-dot" id="npSavedDot"></span>
+      <span id="npWordCount">0 words</span>
+    </div>
+    <button class="np-action" onclick="npNew()" title="Clear current note (asks to save first)">⊕ NEW</button>
+    <button class="np-action" onclick="npLoad()" title="Load a previously saved note">↑ LOAD</button>
+    <div class="np-save-wrap">
+      <button class="np-action primary" id="npSaveBtn" onclick="npSave()" title="Save to Downloads (default .html)">
+        ↓ SAVE
+        <span style="opacity:.7;" onclick="event.stopPropagation();npToggleSaveMenu()">▾</span>
+      </button>
+      <div class="np-save-menu" id="npSaveMenu">
+        <button onclick="npSave('html')">↓ .html</button>
+        <button onclick="npSave('txt')">↓ .txt</button>
+        <button onclick="npSave('pdf')">↓ .pdf</button>
+      </div>
+    </div>
+  </div>
+</div>
+<input type="file" id="npFileLoader" accept=".html,.htm,.txt" style="display:none" onchange="npHandleLoadFile(event)">
+
 <div class="toast" id="toast"></div>
 <input type="file" id="fileLoader" accept=".html,.txt" style="display:none" onchange="handleLoadFile(event)">
 <input type="file" id="fileAttach" multiple style="display:none" onchange="handleAttachFiles(event)">
@@ -2762,6 +3556,13 @@ let cfg = {
   // right edge for note windows etc. Also flippable via the × button on the
   // panel itself; that persists back into this preference.
   showClimber: false,  // V3.19.3 — default off so the chat is the entire screen; opt-in via Settings → Show Climber
+  // V3.20.8 — Walter: the "↓ New messages" pill that appears when the user
+  // scrolls up during a stream felt annoying — most users know to scroll
+  // back down on their own. Default off; power users (or first-timers who
+  // appreciate the affordance) opt in via Settings → Show "New messages"
+  // pill. When false, the auto-scroll logic still does its work (follow
+  // mode toggles, content keeps flowing), there's just no visual pill.
+  showJumpPill: false,
   // V3.6 — Credit balance tracker. Anthropic doesn't expose a balance API for
   // personal accounts, so we track this manually. User enters their balance
   // after a refill via the credits drawer; we decrement it by estimated cost
@@ -2821,6 +3622,20 @@ function loadCfg() {
     const raw = localStorage.getItem(CFG_KEY);
     if (raw) cfg = { ...cfg, ...JSON.parse(raw) };
   } catch(e) {}
+  // V3.20.1 — Walter item 4 migration. A user who picked an archetype with
+  // a defaultName under an earlier version (e.g. V3.20.0) will have an
+  // empty characterName but expects to see the auto-name now. One-shot
+  // sync: if their archetype has a defaultName and the name field is
+  // empty, populate it. Safe because only empty -> default; never
+  // overwrites a custom name.
+  if (typeof archetypeDefaultName === 'function') {
+    const arch = cfg.characterArchetype || 'default';
+    const def  = archetypeDefaultName(arch);
+    if (def && !(cfg.characterName || '').trim()) {
+      cfg.characterName = def;
+      try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch(e) {}
+    }
+  }
   document.getElementById('apiKey').value    = cfg.apiKey;
   document.getElementById('sysPrompt').value = cfg.sysPrompt;
   document.getElementById('model').value     = cfg.model;
@@ -2874,12 +3689,21 @@ function loadCfg() {
   const scl = document.getElementById('showClimber');
   if (scl) scl.value = (cfg.showClimber === true) ? 'true' : 'false';
   if (typeof applyClimberVisibility === 'function') applyClimberVisibility();
+  // V3.20.8 — Walter: Show "New messages" pill. Default FALSE.
+  const sjp = document.getElementById('showJumpPill');
+  if (sjp) sjp.value = (cfg.showJumpPill === true) ? 'true' : 'false';
+  // If the user just turned it off, hide any pill that might currently be visible.
+  if (cfg.showJumpPill !== true) {
+    const _jpHide = document.getElementById('jumpBottom');
+    if (_jpHide) _jpHide.style.display = 'none';
+  }
   refreshModelBadge();
   applyLayout();
   if (typeof refreshTxModeTile === 'function') refreshTxModeTile();  // V2.1 — restore MANUAL/AUTO state
   refreshFeatureBadges();  // V3.4 — show/hide web-search and thinking badges
   refreshQuickToggles();   // V3.7 — paint quick-toggle pill states
   refreshEnterHint();      // V3.13 — sync textarea placeholder + empty-state hint with current keybind
+  refreshApiKeyBanner();   // V3.20.1 — Walter item 3 — show/hide first-open nag banner
 }
 
 function saveCfg() {
@@ -2943,6 +3767,14 @@ function saveCfg() {
   // V3.18 → V3.19.3 — persist Show Climber preference (explicit boolean)
   const sclEl = document.getElementById('showClimber');
   if (sclEl) cfg.showClimber = (sclEl.value === 'true');
+  // V3.20.8 — persist Show "New messages" pill preference. Hide on save
+  // if the user just turned it off so the change takes effect immediately.
+  const sjpEl = document.getElementById('showJumpPill');
+  if (sjpEl) cfg.showJumpPill = (sjpEl.value === 'true');
+  if (cfg.showJumpPill !== true) {
+    const _jpSaveHide = document.getElementById('jumpBottom');
+    if (_jpSaveHide) _jpSaveHide.style.display = 'none';
+  }
   localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
   refreshModelBadge();
   restartTimer();
@@ -2965,6 +3797,13 @@ function saveCfg() {
   toast('CONFIG SAVED');
   // V3.18 — apply Show Climber preference after save (no-op if function not loaded yet)
   if (typeof applyClimberVisibility === 'function') applyClimberVisibility();
+  // V3.20.1 — Walter item 3: if a key just got saved, the banner should
+  // vanish immediately. If the key just got cleared, the banner should
+  // re-appear (unless dismissed earlier this session, which is the user's
+  // choice). Note: if the user explicitly dismissed and then cleared
+  // their key, they get no nag this session — that's intentional, the
+  // dismiss is for "I know, leave me alone."
+  refreshApiKeyBanner();
 }
 function saveCfgAndClose() { saveCfg(); closeCfg(); }
 
@@ -3085,6 +3924,7 @@ const CHARACTER_ARCHETYPES = {
   sam_kinison: {
     label: 'Sam Kinison',
     emoji: '🎤',
+    defaultName: 'Sam',  // V3.20.1 — Walter item 4: pick this archetype, the assistant is named Sam automatically (unless the user has set a custom name).
     tagline: 'desert-prophet stand-up: setup, build, OH OH OHHHH, hard truth',
     prompt:
       'PERSONALITY: You channel the energy of Sam Kinison — the late-80s stand-up comedian, ' +
@@ -3107,12 +3947,64 @@ const CHARACTER_ARCHETYPES = {
   },
 };
 
+// V3.20.1 — Walter item 4: archetype auto-naming.
+//
+// Some archetypes ship with a "default name" — picking Sam Kinison should
+// auto-name the assistant "Sam" so the empty-state picker, the system
+// prompt, and the message header all read consistently. Walter's note:
+// "make sam kinison change name to sam auto so user picks sam kinison
+// and it will change the name with the personality auto."
+//
+// Design rules:
+//   - Only sam_kinison has a defaultName today; the field is optional on
+//     all other archetypes so we can add more later without touching this
+//     code path.
+//   - We RESPECT user-set custom names. If Walter has typed "Bob" into the
+//     name field, picking Sam Kinison does NOT clobber it.
+//   - If the name field is empty, OR it matches the previous archetype's
+//     auto-default, we treat it as "still auto" and replace with the new
+//     archetype's default (or clear if the new archetype has none).
+//   - The change is also written into the Settings <input> element if
+//     it's currently rendered, so the user sees it happen.
+function archetypeDefaultName(key) {
+  const arch = CHARACTER_ARCHETYPES[key];
+  return (arch && arch.defaultName) || '';
+}
+// V3.20.1 — Pure resolver. Given a current name + the old/new archetype keys,
+// returns the name that should be displayed/saved AFTER the switch.
+// Treats "empty" or "matches the old archetype's default" as auto-name; in
+// those cases, replace with the new archetype's default (or clear).
+// Treats anything else as a user-set custom name and preserves it.
+function resolveAutoName(currentName, newKey, oldKey) {
+  const newDefault = archetypeDefaultName(newKey);
+  const oldDefault = archetypeDefaultName(oldKey);
+  const c = (currentName || '').trim();
+  if (c === '' || c === oldDefault) return newDefault;
+  return c;
+}
+// V3.20.1 — Commit-mode helper: writes the resolved name into cfg AND the
+// Settings input element. Used by pickArchetype where the change is also
+// persisted immediately. The Settings dropdown's onchange uses the pure
+// resolver + DOM update only — no cfg mutation until the user hits Save.
+function applyArchetypeAutoName(newKey, oldKey) {
+  const resolved = resolveAutoName(cfg.characterName, newKey, oldKey);
+  cfg.characterName = resolved;
+  const cn = document.getElementById('characterName');
+  if (cn) cn.value = resolved;
+}
+
 // Build the personality directive for the current cfg. Returns either an
 // injection string ready to prepend to the system prompt, or '' if no
 // personality is active (default Claude with no name override).
 function buildPersonalityInjection() {
   const archetype = cfg.characterArchetype || 'default';
-  const name = (cfg.characterName || '').trim();
+  const explicitName = (cfg.characterName || '').trim();
+  // V3.20.1 — Resolve the effective name. If the user typed something, use
+  // it. Otherwise fall back to the archetype's defaultName (so Sam Kinison
+  // with no custom name still gets "Sam" in the prompt). Final fallback:
+  // "Claude".
+  const archDefault = archetypeDefaultName(archetype);
+  const name = explicitName || archDefault;
   // Default archetype + no custom name = no injection. Pure default Claude.
   if (archetype === 'default' && !name) return '';
   const arch = CHARACTER_ARCHETYPES[archetype] || CHARACTER_ARCHETYPES.default;
@@ -3142,11 +4034,26 @@ function buildPersonalityInjection() {
 function refreshFeatureBadges() { /* no-op since V3.5 */ }
 
 // V3.17 — Show/hide the Custom Personality textarea based on archetype dropdown.
+// V3.20.1 — Walter item 4: also preview the auto-name into the Character
+// Name field. Preview-only: we don't write to cfg here. The user clicking
+// Save is what commits — saveCfg() will read the input we just updated.
 function onArchetypeChange() {
   const sel = document.getElementById('characterArchetype');
   const row = document.getElementById('characterCustomRow');
-  if (!sel || !row) return;
-  row.style.display = (sel.value === 'custom') ? '' : 'none';
+  if (!sel) return;
+  if (row) row.style.display = (sel.value === 'custom') ? '' : 'none';
+  if (typeof cfg !== 'undefined' && typeof resolveAutoName === 'function') {
+    const oldKey = cfg.characterArchetype || 'default';
+    const newKey = sel.value;
+    if (oldKey !== newKey) {
+      const cn = document.getElementById('characterName');
+      if (cn) {
+        // Use the DOM's current value (what user is looking at) for the
+        // "currentName" check — that's truer than cfg in mid-edit.
+        cn.value = resolveAutoName(cn.value, newKey, oldKey);
+      }
+    }
+  }
 }
 
 // V0.6 — Model badge + quick-switcher tile
@@ -3497,6 +4404,48 @@ function closeAttPreview() {
 // =============================================================================
 function openCfg()  { document.getElementById('cfgModal').classList.add('show'); refreshPickSaveBtn(); }
 function closeCfg() { document.getElementById('cfgModal').classList.remove('show'); }
+
+// V3.20.1 — Walter item 3: API key nag banner controls.
+//
+// "auto check for the api code on open, and if there, continue on to new
+//  chat, if new (box will be empty), then show the homepage… the first
+//  thing is get the api, not pick personality… the api need to get can
+//  be a nag drop down banner if they don't understand with link."
+//
+// refreshApiKeyBanner — single source of truth for visibility. Run on
+// boot, after Settings → Save, and after any code path that touches
+// cfg.apiKey. If the key field is empty and the session-dismiss flag
+// isn't set, show. Otherwise hide. The session flag is sessionStorage —
+// cleared on tab close — so the next page open will nag again until a
+// real key is saved.
+//
+// dismissApiKeyBanner — user clicked ×. Sets the session-dismiss flag.
+//
+// openCfgAndFocusApiKey — banner's "Paste key" button. Opens Settings
+// and focuses the API key <input> so the user can paste immediately.
+const APIKEY_BANNER_DISMISS_KEY = 'apikey_banner_dismissed';
+function refreshApiKeyBanner() {
+  const banner = document.getElementById('apikeyBanner');
+  if (!banner) return;
+  const hasKey = !!(cfg && (cfg.apiKey || '').trim());
+  let dismissed = false;
+  try { dismissed = sessionStorage.getItem(APIKEY_BANNER_DISMISS_KEY) === '1'; } catch(e) {}
+  banner.hidden = hasKey || dismissed;
+}
+function dismissApiKeyBanner() {
+  try { sessionStorage.setItem(APIKEY_BANNER_DISMISS_KEY, '1'); } catch(e) {}
+  const banner = document.getElementById('apikeyBanner');
+  if (banner) banner.hidden = true;
+}
+function openCfgAndFocusApiKey() {
+  openCfg();
+  // Focus the field after the modal's animation has time to settle so
+  // the focus actually lands. 90ms is enough on every browser tested.
+  setTimeout(() => {
+    const k = document.getElementById('apiKey');
+    if (k) { k.focus(); k.select && k.select(); }
+  }, 90);
+}
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
   // V0.7 — Escape dismisses any open modal, top-to-bottom by stacking order.
@@ -4632,6 +5581,30 @@ async function send() {
     const personalityInjection = buildPersonalityInjection();
     if (personalityInjection) systemParts.push(personalityInjection);
     if (cfg.sysPrompt && cfg.sysPrompt.trim()) systemParts.push(cfg.sysPrompt.trim());
+    // V3.20.6 — Walter: file-output directive. When the user asks Claude
+    // to return file content (an edited HTML, generated code, modified
+    // JSON, etc.), the model must wrap it in a fenced code block with the
+    // language tag so the chat UI renders it as a downloadable artifact
+    // card (Open / Copy / Save buttons + file-type icon). Without this,
+    // smaller/faster models (Haiku 4.5 in particular) tend to type file
+    // content inline as plain text, which falls back to the long-text
+    // card — usable but lower-fidelity. There's also a client-side
+    // unfenced-HTML detector as a safety net (splitCodeBlocks), but a
+    // direct instruction is more reliable than after-the-fact rescue.
+    systemParts.push(
+      'FILE OUTPUT FORMAT: When you return file content for the user to save — ' +
+      'modified HTML, generated code, JSON, SVG, documents, etc. — ALWAYS wrap it ' +
+      'in a fenced code block with the language tag, like:\n' +
+      '```html\n' +
+      '<!DOCTYPE html>\n' +
+      '... full file content ...\n' +
+      '</html>\n' +
+      '```\n' +
+      'This lets the chat UI render the file as a downloadable artifact card ' +
+      '(one click to save, copy to clipboard, or open in a new tab). ' +
+      'Do not paste raw HTML or code into the message body without fences — ' +
+      'unfenced file content shows as wrapped text and is harder to extract.'
+    );
     if (cfg.webSearch === 'on') {
       const approach = cfg.webSearchApproach || 'balanced';
       if (approach === 'cautious') {
@@ -5058,7 +6031,12 @@ function emptyHTML() {
 function pickArchetype(key) {
   const archetypes = (typeof CHARACTER_ARCHETYPES !== 'undefined') ? CHARACTER_ARCHETYPES : {};
   if (!archetypes[key]) return;
+  // V3.20.1 — Walter item 4: capture old archetype BEFORE we overwrite cfg,
+  // so applyArchetypeAutoName can decide whether the current name is
+  // user-custom or just the previous archetype's auto-default.
+  const oldKey = cfg.characterArchetype || 'default';
   cfg.characterArchetype = key;
+  applyArchetypeAutoName(key, oldKey);
   try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch(e) {}
   // Keep Settings UI in sync if it happens to be open
   const sel = document.getElementById('characterArchetype');
@@ -5265,6 +6243,91 @@ function downloadCodeBlob(filename, code) {
     setTimeout(() => URL.revokeObjectURL(url), 2000);
     return true;
   } catch(e) { console.error('[static-cling] code download failed:', e); return false; }
+}
+
+// V3.20.3 — Walter item 2 ("file save method using the artifact-out
+// download-cards-for-files method"). Three companion helpers next to
+// downloadCodeBlob, so every code-card in a chat can be saved, copied,
+// or opened in a new tab — the same affordances claude.ai's artifact
+// renderer gives you.
+
+// Copy code text to clipboard. Uses the modern async API with a fallback
+// for older browsers / non-secure contexts (file:// loads still work).
+async function copyCodeToClipboard(text) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch(e) { /* fall through to legacy */ }
+  // Legacy: textarea + execCommand. Works on file:// where the async
+  // Clipboard API often refuses due to the missing secure context.
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed'; ta.style.opacity = '0'; ta.style.pointerEvents = 'none';
+    document.body.appendChild(ta);
+    ta.focus(); ta.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  } catch(e) {
+    console.error('[static-cling] clipboard copy failed:', e);
+    return false;
+  }
+}
+
+// Open the code as a new tab. For previewable types (HTML, SVG, MD as HTML,
+// JSON pretty-printed) the tab renders the content. For everything else
+// the tab shows the raw text, which any browser will display readably.
+// The blob URL is revoked after the new tab has had a moment to load.
+function openCodeInTab(filename, code) {
+  try {
+    const ext = (filename.split('.').pop() || 'txt').toLowerCase();
+    // Markdown gets a quick HTML wrap for nicer in-tab preview.
+    let body = code, mime = mimeForExt(ext);
+    if (ext === 'md' || ext === 'markdown') {
+      // Plain pre wrap — no markdown rendering library available, but
+      // monospace preview is still useful and beats raw text/plain.
+      const esc = (s) => s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);
+      body = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${filename}</title>` +
+        `<style>body{font-family:Georgia,serif;max-width:780px;margin:40px auto;padding:0 24px;line-height:1.6;color:#1a2030;background:#f8f6f0;}` +
+        `pre{font-family:Menlo,Consolas,monospace;background:#eee5d4;padding:10px;border-radius:6px;overflow:auto;}` +
+        `</style></head><body><pre>${esc(code)}</pre></body></html>`;
+      mime = 'text/html';
+    } else if (ext === 'json') {
+      // Pretty-print JSON if it parses; otherwise show raw.
+      try { body = JSON.stringify(JSON.parse(code), null, 2); } catch(e) { /* keep raw */ }
+    }
+    const blob = new Blob([body], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const win = window.open(url, '_blank', 'noopener,noreferrer');
+    setTimeout(() => URL.revokeObjectURL(url), 30000);  // give the tab time
+    return !!win;
+  } catch(e) {
+    console.error('[static-cling] open-in-tab failed:', e);
+    return false;
+  }
+}
+
+// Pick a file-type icon glyph based on extension. Falls back to ⟨/⟩ for
+// anything code-shaped and 📄 for generic text. Used on the code-card head
+// so the card reads at a glance as a file artifact, not just "a code block."
+function iconForExt(ext) {
+  const e = (ext || '').toLowerCase();
+  const map = {
+    html: '🌐', htm: '🌐', xml: '🌐', svg: '🌐',
+    md: '📝', markdown: '📝', txt: '📄', rtf: '📄',
+    json: '📦', yaml: '📦', yml: '📦', toml: '📦',
+    css: '🎨', scss: '🎨', sass: '🎨', less: '🎨',
+    py: '🐍',
+    js: '⚡', jsx: '⚡', ts: '⚡', tsx: '⚡', mjs: '⚡',
+    sh: '💻', bash: '💻', zsh: '💻', fish: '💻',
+    sql: '🗄️',
+    csv: '📊', tsv: '📊',
+    pdf: '📕',
+  };
+  return map[e] || '⟨/⟩';
 }
 
 function renderMessages() {
@@ -5487,9 +6550,13 @@ function renderTextWithMarkup(parent, text) {
       const head = document.createElement('div');
       head.className = 'code-card-head';
 
+      // V3.20.3 — File-type icon based on extension instead of the
+      // generic ⟨/⟩ for everything. HTML files get 🌐, Python gets 🐍,
+      // etc. Reinforces "this is a file artifact" reading.
+      const filenameExt = (filename.split('.').pop() || '').toLowerCase();
       const icon = document.createElement('span');
       icon.className = 'cc-icon';
-      icon.textContent = '⟨/⟩';
+      icon.textContent = iconForExt(filenameExt);
 
       const nameSpan = document.createElement('span');
       nameSpan.className = 'cc-name';
@@ -5500,9 +6567,46 @@ function renderTextWithMarkup(parent, text) {
       meta.className = 'cc-meta';
       meta.textContent = `${part.lang || 'text'} · ${sizeStr}`;
 
+      // V3.20.3 — Walter item 2 — Open button. Opens this file's content
+      // in a new tab. For HTML files this is an instant live preview; for
+      // everything else the browser shows the raw text. Listed first
+      // because preview-before-save is the natural human flow.
+      const openBtn = document.createElement('button');
+      openBtn.className = 'cc-btn cc-open';
+      openBtn.textContent = '↗ Open';
+      openBtn.title = 'Open this file in a new tab';
+      openBtn.addEventListener('click', (e) => {
+        e.preventDefault(); e.stopPropagation();
+        if (openCodeInTab(filename, part.text)) toast(`OPENED ${filename}`);
+        else toast('OPEN BLOCKED — check browser popups', true);
+      });
+
+      // V3.20.3 — Walter item 2 — Copy button. Puts the full file content
+      // on the clipboard. Useful when the user wants to paste into another
+      // tool (VS Code, terminal, an email) without saving a file.
+      const copyBtn = document.createElement('button');
+      copyBtn.className = 'cc-btn cc-copy';
+      copyBtn.textContent = '📋 Copy';
+      copyBtn.title = 'Copy file content to clipboard';
+      copyBtn.addEventListener('click', async (e) => {
+        e.preventDefault(); e.stopPropagation();
+        const ok = await copyCodeToClipboard(part.text);
+        if (ok) {
+          toast(`COPIED ${filename}`);
+          // Brief visual confirm on the button itself
+          const orig = copyBtn.textContent;
+          copyBtn.textContent = '✓ Copied';
+          copyBtn.disabled = true;
+          setTimeout(() => { copyBtn.textContent = orig; copyBtn.disabled = false; }, 1200);
+        } else toast('COPY FAILED', true);
+      });
+
+      // V3.20.3 — Download button is unchanged behavior; class rename to
+      // `cc-btn cc-dl` so the three buttons share base styling.
       const dl = document.createElement('button');
-      dl.className = 'cc-dl';
-      dl.textContent = '↓ Download';
+      dl.className = 'cc-btn cc-dl';
+      dl.textContent = '↓ Save';
+      dl.title = 'Save this file to your Downloads folder';
       dl.addEventListener('click', (e) => {
         e.preventDefault(); e.stopPropagation();
         if (downloadCodeBlob(filename, part.text)) toast(`SAVED → ${filename}`);
@@ -5512,6 +6616,8 @@ function renderTextWithMarkup(parent, text) {
       head.appendChild(icon);
       head.appendChild(nameSpan);
       head.appendChild(meta);
+      head.appendChild(openBtn);
+      head.appendChild(copyBtn);
       head.appendChild(dl);
       card.appendChild(head);
 
@@ -5662,7 +6768,100 @@ function splitCodeBlocks(text) {
     i = re.lastIndex;
   }
   if (i < text.length) parts.push({ type: 'text', text: text.slice(i) });
-  return parts;
+  // V3.20.6 — Walter: smaller models often type out file content inline
+  // (e.g. a full HTML document) without wrapping it in ```fences```, so the
+  // artifact-out card system never fired. Post-process the 'text' parts to
+  // detect unfenced file content and convert it into synthetic code blocks.
+  // Currently detects: HTML (<!DOCTYPE html>...</html>), standalone SVG
+  // (<svg...</svg>), and large JSON documents. Conservative thresholds so
+  // small inline snippets don't get yanked out of prose.
+  return _detectUnfencedFiles(parts);
+}
+
+// V3.20.6 — Helpers for unfenced file-content detection. Each detector
+// returns { start, end, lang, content } for the first match in `s`, or null.
+function _findUnfencedHtml(s) {
+  // <!DOCTYPE html> (case-insensitive, allow attributes) through </html>.
+  // Most reliable file marker; <!DOCTYPE is essentially impossible to
+  // produce by accident in non-HTML text.
+  const docM = s.match(/<!DOCTYPE\s+html[^>]*>/i);
+  if (!docM) return null;
+  const start = docM.index;
+  const closeIdx = s.toLowerCase().indexOf('</html>', start);
+  if (closeIdx < 0) return null;
+  const end = closeIdx + '</html>'.length;
+  return { start, end, lang: 'html', content: s.slice(start, end) };
+}
+function _findUnfencedSvg(s) {
+  // Standalone SVG: <svg xmlns="..."  ...  </svg>. The xmlns attribute is
+  // the discriminator that says "this is a file" rather than a tiny inline
+  // icon snippet. (HTML detection runs first, so SVGs inside HTML are
+  // captured by that path.)
+  const openM = s.match(/<svg\s+[^>]*xmlns\s*=\s*["'][^"']*svg["'][^>]*>/i);
+  if (!openM) return null;
+  const start = openM.index;
+  const closeIdx = s.toLowerCase().indexOf('</svg>', start);
+  if (closeIdx < 0) return null;
+  const end = closeIdx + '</svg>'.length;
+  if (end - start < 120) return null;  // tiny inline icon — leave it alone
+  return { start, end, lang: 'svg', content: s.slice(start, end) };
+}
+function _findUnfencedJson(s) {
+  // Standalone JSON document — must start (after whitespace) with { or [
+  // AND span at least 200 chars AND be >70% of the remaining text. This
+  // avoids matching short `{key: val}` snippets quoted inside prose.
+  const trimmed = s.trimStart();
+  const leadingWs = s.length - trimmed.length;
+  const first = trimmed[0];
+  if (first !== '{' && first !== '[') return null;
+  // Walk a balanced bracket scan to find the matching end.
+  const open = first, close = first === '{' ? '}' : ']';
+  let depth = 0, inStr = false, esc = false, endRel = -1;
+  for (let k = 0; k < trimmed.length; k++) {
+    const ch = trimmed[k];
+    if (esc) { esc = false; continue; }
+    if (ch === '\\' && inStr) { esc = true; continue; }
+    if (ch === '"') { inStr = !inStr; continue; }
+    if (inStr) continue;
+    if (ch === open) depth++;
+    else if (ch === close) {
+      depth--;
+      if (depth === 0) { endRel = k + 1; break; }
+    }
+  }
+  if (endRel < 0) return null;
+  const content = trimmed.slice(0, endRel);
+  if (content.length < 200) return null;
+  // Must be the dominant content of `s`
+  if (content.length / s.length < 0.7) return null;
+  // Sanity-parse — only treat as file if valid JSON
+  try { JSON.parse(content); } catch (e) { return null; }
+  return { start: leadingWs, end: leadingWs + endRel, lang: 'json', content };
+}
+function _findUnfencedFile(s) {
+  // Try in priority order. HTML is the most distinctive; SVG and JSON are
+  // narrower. Return the EARLIEST match so we process content left-to-right.
+  const candidates = [_findUnfencedHtml(s), _findUnfencedSvg(s), _findUnfencedJson(s)]
+    .filter(Boolean);
+  if (candidates.length === 0) return null;
+  candidates.sort((a, b) => a.start - b.start);
+  return candidates[0];
+}
+function _detectUnfencedFiles(parts) {
+  const out = [];
+  for (const p of parts) {
+    if (p.type !== 'text' || p.text.length < 200) { out.push(p); continue; }
+    let remaining = p.text;
+    let safety = 0;
+    while (remaining.length > 0 && safety++ < 12) {
+      const found = _findUnfencedFile(remaining);
+      if (!found) { out.push({ type: 'text', text: remaining }); break; }
+      if (found.start > 0) out.push({ type: 'text', text: remaining.slice(0, found.start) });
+      out.push({ type: 'code', lang: found.lang, text: found.content });
+      remaining = remaining.slice(found.end);
+    }
+  }
+  return out;
 }
 
 function updateStats() {
@@ -5974,6 +7173,10 @@ function autoScrollIfFollowing(el) {
   }
   // User has scrolled up — keep them where they are, but flash the pill so
   // they know new content is arriving. The pill is also already streaming-pulsing.
+  // V3.20.8 — only show the pill if the user opted into it. Auto-scroll logic
+  // (follow-mode toggling, content delivery) is unchanged; only the visible
+  // pill is gated. Users who turned it off simply scroll down themselves.
+  if (cfg && cfg.showJumpPill !== true) return;
   const pill = document.getElementById('jumpBottom');
   if (pill) pill.style.display = 'inline-flex';
 }
@@ -5998,6 +7201,8 @@ function attachScrollLockListener() {
       pill.style.display = 'none';
     } else if (wasFollowing) {
       // user just left the bottom — show pill so they have a way back
+      // V3.20.8 — but only if they opted in. Default is hidden.
+      if (cfg && cfg.showJumpPill !== true) return;
       pill.style.display = 'inline-flex';
     }
   }, { passive: true });
@@ -7061,20 +8266,404 @@ window.addEventListener('beforeunload', (e) => {
      tower wall for his life). The avatar is the namesake — not decoration.
      Settings → Show Climber toggles the whole panel. Auto-hidden on
      viewports under 1380px via CSS media query. -->
+<!-- V3.20.1 — Walter item 5: TAIPEI 101 label + × close moved from top
+     to bottom. Top is now just a quiet ▲ point so the building silhouette
+     starts higher in the column. The bottom foot carries the full label,
+     the floor/status readout, and the × close handle in one row. -->
 <div class="climber-panel" id="climberPanel">
   <div class="climber-head">
-    <span class="climber-title">▲ TAIPEI 101</span>
-    <button class="climber-toggle" onclick="hideClimber()" title="Hide climber (Settings → Show Climber to bring back)">×</button>
+    <span class="climber-point" aria-hidden="true">▲</span>
   </div>
   <div class="climber-canvas-wrap">
     <canvas id="climbC"></canvas>
     <div class="climber-phone-bubble" id="climberPhoneBubble"></div>
   </div>
   <div class="climber-foot">
+    <span class="climber-title">▲ TAIPEI 101</span>
     <div id="climberStatus">FLOOR 0 · IDLE</div>
+    <button class="climber-toggle" onclick="hideClimber()" title="Hide climber (Settings → Show Climber to bring back)">×</button>
   </div>
 </div>
 <button class="climber-reopen" id="climberReopen" onclick="showClimber()" title="Show climber">CLIMBER</button>
+
+<script>
+// =============================================================================
+// V3.20.0 — NOTEPAD
+// WYSIWYG notepad that docks vertical (right side), horizontal (bottom), or
+// floats free. Uses contenteditable + execCommand — deprecated but functional
+// everywhere and adds zero dependencies. Autosaves to localStorage every 2s;
+// explicit Save writes a real file to Downloads. Walter's V3.20 ask: "I could
+// be in Static Cling and typing instead of in Ubuntu notepad. Need WYSIWYG."
+// =============================================================================
+const NP_STORAGE_KEY = 'static_cling_notes_v1';
+const NP_MODE_KEY = 'static_cling_notes_mode_v1';
+let _npAutosaveTimer = null;
+let _npDirty = false;
+let _npSaveMenuOpen = false;
+
+function openNotes() {
+  const pad = document.getElementById('notepad');
+  if (!pad) return;
+  pad.classList.add('open');
+  // Restore mode preference. V3.20.0: default is FULLSCREEN (Walter's primary
+  // workflow: open notepad, write notes, close notepad). Pane modes
+  // (vertical/horizontal/float) are available via the toggle buttons for
+  // the side-by-side use case.
+  const savedMode = localStorage.getItem(NP_MODE_KEY) || 'fullscreen';
+  npSetMode(savedMode, /*skipSave=*/true);
+  // Restore content
+  npRestoreFromStorage();
+  // Focus editor on next tick
+  setTimeout(() => {
+    const ed = document.getElementById('npEditor');
+    if (ed) ed.focus();
+  }, 60);
+}
+
+function closeNotes() {
+  // Save once before hiding so anything not-yet-autosaved isn't lost
+  npAutosave(/*silent=*/true);
+  const pad = document.getElementById('notepad');
+  if (pad) pad.classList.remove('open');
+  // Close save menu if it was open
+  const menu = document.getElementById('npSaveMenu');
+  if (menu) menu.classList.remove('open');
+  _npSaveMenuOpen = false;
+}
+
+function npSetMode(mode, skipSave) {
+  const pad = document.getElementById('notepad');
+  if (!pad) return;
+  pad.classList.remove('mode-fullscreen', 'mode-vertical', 'mode-horizontal', 'mode-float');
+  pad.classList.add('mode-' + mode);
+  ['npModeFullscreen', 'npModeVertical', 'npModeHorizontal', 'npModeFloat'].forEach(id => {
+    const b = document.getElementById(id);
+    if (b) b.classList.remove('active');
+  });
+  const activeId = 'npMode' + mode.charAt(0).toUpperCase() + mode.slice(1);
+  const activeBtn = document.getElementById(activeId);
+  if (activeBtn) activeBtn.classList.add('active');
+  if (!skipSave) {
+    try { localStorage.setItem(NP_MODE_KEY, mode); } catch (e) {}
+  }
+}
+
+// Run an execCommand. We keep it simple — these still work everywhere in 2026
+// even though the spec is "deprecated"; nothing has replaced them for
+// contenteditable rich-text editing without bringing in a 200kb library.
+function npCmd(command, arg) {
+  const ed = document.getElementById('npEditor');
+  if (!ed) return;
+  ed.focus();
+  try {
+    if (command === 'formatBlock') {
+      // execCommand wants the tag in angle brackets on some browsers
+      document.execCommand('formatBlock', false, '<' + arg + '>');
+    } else {
+      document.execCommand(command, false, arg || null);
+    }
+  } catch (e) {
+    console.warn('[notepad] execCommand failed', command, e);
+  }
+  npMarkDirty();
+}
+
+function npInsertLink() {
+  const url = prompt('Link URL:', 'https://');
+  if (!url) return;
+  npCmd('createLink', url);
+}
+
+// Autosave handler — runs ~2s after each keystroke (debounced)
+function npMarkDirty() {
+  _npDirty = true;
+  if (_npAutosaveTimer) clearTimeout(_npAutosaveTimer);
+  _npAutosaveTimer = setTimeout(() => npAutosave(false), 2000);
+  npUpdateWordCount();
+}
+
+function npAutosave(silent) {
+  if (!_npDirty) return;
+  const ed = document.getElementById('npEditor');
+  const fn = document.getElementById('npFilename');
+  if (!ed) return;
+  try {
+    const data = {
+      html: ed.innerHTML,
+      filename: fn ? fn.value : '',
+      savedAt: Date.now(),
+    };
+    localStorage.setItem(NP_STORAGE_KEY, JSON.stringify(data));
+    _npDirty = false;
+    if (!silent) npFlashSavedDot();
+  } catch (e) {
+    console.warn('[notepad] autosave failed', e);
+  }
+}
+
+function npFlashSavedDot() {
+  const dot = document.getElementById('npSavedDot');
+  if (!dot) return;
+  dot.classList.add('show');
+  setTimeout(() => dot.classList.remove('show'), 800);
+}
+
+function npRestoreFromStorage() {
+  const ed = document.getElementById('npEditor');
+  const fn = document.getElementById('npFilename');
+  if (!ed) return;
+  try {
+    const raw = localStorage.getItem(NP_STORAGE_KEY);
+    if (raw) {
+      const data = JSON.parse(raw);
+      ed.innerHTML = data.html || '';
+      if (fn && data.filename) fn.value = data.filename;
+    }
+    if (fn && !fn.value) fn.value = npDefaultFilename();
+  } catch (e) {
+    console.warn('[notepad] restore failed', e);
+    if (fn && !fn.value) fn.value = npDefaultFilename();
+  }
+  npUpdateWordCount();
+}
+
+function npDefaultFilename() {
+  const d = new Date();
+  const ymd = d.getFullYear() + '-' +
+              String(d.getMonth()+1).padStart(2,'0') + '-' +
+              String(d.getDate()).padStart(2,'0');
+  return 'notes_' + ymd + '.html';
+}
+
+function npUpdateWordCount() {
+  const ed = document.getElementById('npEditor');
+  const wc = document.getElementById('npWordCount');
+  if (!ed || !wc) return;
+  const text = (ed.innerText || '').trim();
+  const words = text ? text.split(/\s+/).length : 0;
+  const chars = text.length;
+  wc.textContent = `${words.toLocaleString()} words · ${chars.toLocaleString()} chars`;
+}
+
+// New — clear the editor (asks to save first if there's content)
+function npNew() {
+  const ed = document.getElementById('npEditor');
+  if (!ed) return;
+  const text = (ed.innerText || '').trim();
+  if (text.length > 0) {
+    const yes = confirm('Save the current note before starting a new one?\n\nClick OK to save first, or Cancel to discard.');
+    if (yes) npSave('html');
+  }
+  ed.innerHTML = '';
+  const fn = document.getElementById('npFilename');
+  if (fn) fn.value = npDefaultFilename();
+  npMarkDirty();
+  npAutosave(true);
+  ed.focus();
+}
+
+function npLoad() {
+  const input = document.getElementById('npFileLoader');
+  if (input) input.click();
+}
+
+async function npHandleLoadFile(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  try {
+    const text = await file.text();
+    const ed = document.getElementById('npEditor');
+    if (!ed) return;
+    if (/\.html?$/i.test(file.name)) {
+      // Try to parse out just the editor content if it's one of our saves;
+      // fall back to using the whole HTML.
+      const m = text.match(/<div[^>]+id=["']note-content["'][^>]*>([\s\S]*?)<\/div>\s*<\/body>/i);
+      ed.innerHTML = m ? m[1].trim() : text;
+    } else {
+      // Plain text — convert newlines to paragraphs
+      const paragraphs = text.split(/\n\s*\n/).map(p =>
+        '<p>' + p.replace(/\n/g, '<br>').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') + '</p>'
+      );
+      ed.innerHTML = paragraphs.join('\n');
+    }
+    const fn = document.getElementById('npFilename');
+    if (fn) fn.value = file.name;
+    npMarkDirty();
+    npAutosave(true);
+    toast(`LOADED · ${file.name}`);
+  } catch (e) {
+    console.warn('[notepad] load failed', e);
+    toast('LOAD FAILED', true);
+  }
+  event.target.value = '';  // allow loading same file again
+}
+
+function npToggleSaveMenu() {
+  const menu = document.getElementById('npSaveMenu');
+  if (!menu) return;
+  _npSaveMenuOpen = !_npSaveMenuOpen;
+  menu.classList.toggle('open', _npSaveMenuOpen);
+}
+
+function npSave(format) {
+  // Close save menu
+  const menu = document.getElementById('npSaveMenu');
+  if (menu) menu.classList.remove('open');
+  _npSaveMenuOpen = false;
+
+  format = format || 'html';
+  const ed = document.getElementById('npEditor');
+  const fn = document.getElementById('npFilename');
+  if (!ed) return;
+
+  let filename = (fn && fn.value.trim()) || npDefaultFilename();
+  // Strip and re-add extension for the chosen format
+  filename = filename.replace(/\.(html?|txt|pdf)$/i, '') + '.' + format;
+
+  if (format === 'pdf') {
+    // PDF via browser print dialog. User picks "Save as PDF" in the dialog.
+    npPrintAsPdf();
+    return;
+  }
+
+  let content;
+  let mimeType;
+  if (format === 'txt') {
+    // Convert HTML → plain text reasonably (preserve paragraph breaks)
+    content = npHtmlToText(ed.innerHTML);
+    mimeType = 'text/plain';
+  } else {
+    // .html — wrap with a standalone styled document
+    content = npBuildHtmlFile(ed.innerHTML, filename);
+    mimeType = 'text/html';
+  }
+
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.rel = 'noopener';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  const sizeKb = (content.length / 1024).toFixed(1);
+  toast(`SAVED → ${filename} (${sizeKb} KB)`);
+  // Also commit to localStorage so this snapshot is "the saved version"
+  npAutosave(true);
+}
+
+function npHtmlToText(html) {
+  // Use a temporary element to convert; respect block elements as paragraph breaks
+  const tmp = document.createElement('div');
+  tmp.innerHTML = html;
+  // Convert <br> to \n and block elements to \n\n
+  const walk = (node, out) => {
+    if (node.nodeType === 3) { out.push(node.nodeValue); return; }
+    if (node.nodeType !== 1) return;
+    const tag = node.tagName.toLowerCase();
+    if (tag === 'br') { out.push('\n'); return; }
+    const isBlock = /^(p|div|h[1-6]|li|ul|ol|blockquote|pre)$/.test(tag);
+    if (isBlock && out.length && !out[out.length-1].endsWith('\n')) out.push('\n');
+    if (tag === 'li') out.push('• ');
+    for (const child of node.childNodes) walk(child, out);
+    if (isBlock) out.push('\n');
+  };
+  const out = [];
+  walk(tmp, out);
+  return out.join('').replace(/\n{3,}/g, '\n\n').trim() + '\n';
+}
+
+function npBuildHtmlFile(innerHtml, filename) {
+  const title = filename.replace(/\.html?$/i, '');
+  const stamp = new Date().toLocaleString();
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>${title}</title>
+<style>
+  body { font-family: Georgia, 'Times New Roman', serif; max-width: 720px; margin: 40px auto; padding: 0 24px; line-height: 1.7; color: #1a2030; background: #f8f6f0; }
+  h1 { font-family: 'Helvetica', sans-serif; color: #1a4a7a; font-size: 28px; border-bottom: 2px solid #b8401a; padding-bottom: 8px; margin-bottom: 24px; }
+  h2 { font-family: 'Helvetica', sans-serif; color: #1a4a7a; font-size: 20px; margin-top: 28px; }
+  p { margin: 0 0 14px; }
+  ul, ol { margin-left: 24px; margin-bottom: 14px; }
+  li { margin-bottom: 4px; }
+  a { color: #b8401a; }
+  code { font-family: 'Courier New', monospace; background: #eee5d4; padding: 2px 5px; border-radius: 3px; font-size: 0.9em; }
+  hr { border: none; border-top: 1px solid #c8c0b0; margin: 28px 0; }
+  .meta { font-family: 'Courier New', monospace; font-size: 11px; color: #6a7080; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 28px; }
+  @media print { body { background: white; max-width: none; margin: 0; padding: 0; } .meta { display: none; } }
+</style>
+</head>
+<body>
+<div class="meta">${title} · saved ${stamp} · static cling · live</div>
+<div id="note-content">
+${innerHtml}
+</div>
+</body>
+</html>`;
+}
+
+function npPrintAsPdf() {
+  // Browser's "Save as PDF" via print dialog. The @media print CSS in the
+  // main stylesheet hides everything except the notepad, so the printed
+  // output is just the editor contents.
+  toast('PDF · choose "Save as PDF" in the print dialog');
+  setTimeout(() => window.print(), 100);
+}
+
+// Keyboard handling — Enter behavior is browser default (new paragraph in
+// contenteditable). Shift+Enter inserts <br>. Both are correct web defaults.
+// We only intercept Tab to make it not move focus out of the editor.
+function npEditorKeydown(e) {
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    document.execCommand('insertHTML', false, '&nbsp;&nbsp;&nbsp;&nbsp;');
+  }
+  // Ctrl+S = save (override browser default)
+  if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+    e.preventDefault();
+    npSave('html');
+  }
+}
+
+// Wire up editor events on DOM load
+document.addEventListener('DOMContentLoaded', () => {
+  const ed = document.getElementById('npEditor');
+  if (ed) {
+    ed.addEventListener('input', npMarkDirty);
+    ed.addEventListener('keydown', npEditorKeydown);
+    // Paste — strip rich text from external sources to keep notes clean.
+    // Actually no — keep formatting on paste, that's what WYSIWYG users expect.
+    // Comment kept here as a future toggle if needed.
+  }
+  const fn = document.getElementById('npFilename');
+  if (fn) {
+    fn.addEventListener('input', () => {
+      _npDirty = true;
+      if (_npAutosaveTimer) clearTimeout(_npAutosaveTimer);
+      _npAutosaveTimer = setTimeout(() => npAutosave(false), 2000);
+    });
+  }
+  // Click-outside to close save menu
+  document.addEventListener('click', (e) => {
+    if (!_npSaveMenuOpen) return;
+    const wrap = document.querySelector('.np-save-wrap');
+    if (wrap && !wrap.contains(e.target)) {
+      const menu = document.getElementById('npSaveMenu');
+      if (menu) menu.classList.remove('open');
+      _npSaveMenuOpen = false;
+    }
+  });
+});
+
+// Beforeunload — push one final autosave so refreshes don't lose work
+window.addEventListener('beforeunload', () => {
+  if (_npDirty) npAutosave(true);
+});
+</script>
 
 <script>
 // ═══════════════════════════════════════════════════════════════════════════
@@ -7128,6 +8717,12 @@ const _LOOK_AT_VIEWER_CHANCE = 0.02; // per-frame chance to glance at viewer whe
 // Animation state — continuous model
 let _floorTarget = 0;        // integer 0..MAX_FLOOR, set by climbOneFloor
 let _floorProgress = 0;      // continuous float; _climbY derived from this
+// V3.20.4 — Dev/test mode flag. When true, _updateClimber uses a much
+// faster ascent rate (~5 sec full climb instead of ~2.8 minutes). Set
+// by the secret · button in the title; auto-cleared when Alex reaches
+// the target so the next regular climb returns to the slow organic rate.
+let _devTurboClimb = false;
+const _DEV_TURBO_RATE = 0.15;  // floors/frame; ~5 sec for a full 30-floor climb at 60fps
 let _lastIntFloor = 0;       // last integer floor reached, for zone+quip trigger
 let _xOffset = 0;            // current horizontal offset from building corner
 let _xTarget = 0;            // target horizontal offset
@@ -7182,13 +8777,16 @@ function _activateFloor(n) { _winLit.add(n); _winDone.delete(n); }
 function _completeFloor(n) { _winLit.delete(n); _winDone.add(n); }
 
 // V3.18.1 — Continuous floor → Y mapping. Floor 0 sits just above the
-// ground (0.05 H from bottom); floor MAX sits near the top (0.91 H). The
-// 5%-margin-below avoids feet clipping the canvas bottom; 91%-margin-above
-// matches the original V11 summit position (STEP_FL[3]=0.91).
+// ground (0.05 H from bottom); floor MAX sits near the top.
+// V3.20.2 — Walter item 6: summit Y now matches the new antenna tip
+// position. Building was shifted so antenna tip is at 0.10 from top of
+// canvas; Alex at summit needs feet exactly there, so _climbY at summit
+// = H - 0.10*H = 0.90*H. Map: 0.05 + t*0.85 (was t*0.86). His body then
+// extends UPWARD from antenna tip into the empty sky band.
 function _floorToY(floor) {
   const f = Math.max(0, Math.min(_MAX_FLOOR, floor));
   const t = f / _MAX_FLOOR;  // 0..1
-  return _bld().H * (0.05 + t * 0.86);
+  return _bld().H * (0.05 + t * 0.85);
 }
 // V3.18.4 — _climbY is now derived from continuous _floorProgress, not a
 // separate easing variable. Kept _getIdleY() name for compatibility.
@@ -7453,6 +9051,19 @@ function _renderBubbleTemplate(line) {
 let _phoneBubbleTimer = null;
 let _phoneBubbleAppear = null;
 function _showPhoneBubble(text) {
+  // V3.20.5 — Walter: no bubble at summit. Alex's head is into the page
+  // header area; there's literally no room above him for a speech tail,
+  // and the celebration animation (victory arms + aura + sparkles) is
+  // the visual at that point — a bubble would obscure it. Cleanly
+  // suppress at the source so callers don't need to know.
+  const atSummit = (typeof _floorProgress !== 'undefined' && typeof _floorTarget !== 'undefined' &&
+                    typeof _MAX_FLOOR !== 'undefined' &&
+                    _floorProgress >= _MAX_FLOOR - 0.2 && _floorTarget >= _MAX_FLOOR);
+  if (atSummit) {
+    // Also kill any in-flight bubble that was already showing.
+    _hidePhoneBubble();
+    return;
+  }
   const el = document.getElementById('climberPhoneBubble');
   if (!el) return;
   el.textContent = _renderBubbleTemplate(text);
@@ -7667,6 +9278,37 @@ function setClimberFloor(floor) {
   _updateClimberStatus();
 }
 
+// V3.20.4 — Walter's secret "test the climb" button. Hidden in the · of
+// the page title between CLING and LIVE. Click once: Alex animates from
+// his current floor up to the summit at turbo rate (~5 sec full climb).
+// Click again at summit: resets to ground so the next click runs another
+// full test climb. Lets Walter see the whole climb without sending 30
+// real messages. Also flips on the climber panel if it's been hidden —
+// the climb's no good if you can't see it. Exposed globally so the
+// inline onclick on the dot can find it.
+function _devClimbToSummit() {
+  // Make sure the climber is visible — the test is invisible otherwise.
+  if (typeof cfg !== 'undefined' && cfg.showClimber === false) {
+    cfg.showClimber = true;
+    try { if (typeof saveCfg === 'function') saveCfg(); } catch(e) {}
+    if (typeof applyClimberVisibility === 'function') applyClimberVisibility();
+  }
+  // Toggle: if already at (or very near) the summit, reset to ground.
+  // Otherwise, send target to summit and engage turbo.
+  if (_floorProgress >= _MAX_FLOOR - 0.5) {
+    resetClimber();
+    _devTurboClimb = false;
+    if (typeof toast === 'function') toast('CLIMBER RESET');
+  } else {
+    _floorTarget = _MAX_FLOOR;
+    _currentFloor = _MAX_FLOOR;
+    _devTurboClimb = true;
+    if (typeof toast === 'function') toast('TURBO CLIMB → SUMMIT');
+  }
+}
+// Expose for the inline onclick handler on #logoDot
+if (typeof window !== 'undefined') window._devClimbToSummit = _devClimbToSummit;
+
 function _updateClimberStatus() {
   const el = document.getElementById('climberStatus');
   if (!el) return;
@@ -7705,25 +9347,43 @@ function _drawBuilding(b, P) {
   const baseHalfWidth = (right - left) / 2;  // half-width of the widest section
   const cx = left + baseHalfWidth;            // center: building widest = [left .. right]
 
-  // Anchor heights (fraction of H, measured from top=0)
-  const yAntennaTop   = 0.00;
-  const yAntennaBase  = 0.045;
-  const yCrownTop     = 0.045;
-  const yCrownBase    = 0.085;
-  const yTiersTop     = 0.085;
-  const yTiersBot     = 0.735;
-  const yPedTop       = 0.735;
-  const yPedBot       = 0.955;
-  const yPodiumBot    = 1.000;
+  // V3.20.2 — Walter item 6: building shrunk + shifted DOWN so the
+  // antenna tip sits at 10% of canvas height, leaving the top 10% as
+  // empty sky. When Alex reaches the summit, his feet land on the
+  // antenna tip and his head rises into that sky band — visually
+  // standing on top of the building, head roughly level with the page's
+  // version badge. Old anchors went from 0.00 (antenna top) to 1.00
+  // (podium bottom); new anchors compress the whole building by 0.90 then
+  // shift it down by 0.10, so antenna is at 0.10 and podium stays at 1.00.
+  const TOP = 0.10;   // sky band reserved for Alex at summit
+  const SCALE = 0.90; // 1 - TOP, keeps podium pinned at canvas bottom
+  const yAntennaTop   = 0.000 * SCALE + TOP;  // 0.100
+  const yAntennaBase  = 0.045 * SCALE + TOP;  // 0.1405
+  const yCrownTop     = 0.045 * SCALE + TOP;
+  const yCrownBase    = 0.085 * SCALE + TOP;  // 0.1765
+  const yTiersTop     = 0.085 * SCALE + TOP;
+  const yTiersBot     = 0.735 * SCALE + TOP;  // 0.7615
+  const yPedTop       = 0.735 * SCALE + TOP;
+  const yPedBot       = 0.955 * SCALE + TOP;  // 0.9595
+  const yPodiumBot    = 1.000 * SCALE + TOP;  // 1.000 — still pinned to bottom
 
   const tiers = 8;
-  const tierH = (yTiersBot - yTiersTop) / tiers;  // each tier ~0.081 of H
+  const tierH = (yTiersBot - yTiersTop) / tiers;  // each tier ~0.0731 of H (was ~0.081)
 
   // Helper: width at a given y (fraction). Building widens slightly in each
   // pagoda tier (flare 4% from bottom to top of segment), and the pedestal
   // tapers outward downward (slightly wider at ground).
   // Returns half-width in pixels.
   function halfAt(yFrac) {
+    // V3.20.3 — Above the antenna tip is empty sky. Without this guard, the
+    // first branch below silently returned a small non-zero half-width for
+    // y < yAntennaBase (because the clamp on the linear interpolation only
+    // protected against negative `t`, not against `t=0` paired with the
+    // non-zero base width of 0.04). That painted a thin antenna-shaped
+    // spike from canvas y=0 down to the real antenna base — invisible when
+    // yAntennaTop was 0.00 (V3.20.2) but VERY visible once we shifted the
+    // building down by 0.10 in V3.20.2.
+    if (yFrac < yAntennaTop) return 0;
     if (yFrac < yCrownBase) {
       // Crown spire taper — very narrow at top, ramps to ~0.32 of base at crown base
       const t = Math.max(0, (yFrac - yAntennaBase) / (yCrownBase - yAntennaBase));
@@ -7760,19 +9420,27 @@ function _drawBuilding(b, P) {
     return baseHalfWidth;
   }
 
-  // Sky gradient (fill background first)
-  const sg = climbCtx.createLinearGradient(0, 0, 0, H);
-  sg.addColorStop(0, P.sky[0]); sg.addColorStop(0.5, P.sky[1]); sg.addColorStop(1, P.sky[2]);
-  climbCtx.fillStyle = sg; climbCtx.fillRect(0, 0, W, H);
+  // V3.20.3 — Sky gradient fill REMOVED (Walter item 7). The outer
+  // _climbFrame already removed the gradient at the loop level; this
+  // call was a duplicate that re-painted the gradient inside _drawBuilding
+  // and was undoing the transparency. Now the canvas stays transparent
+  // so the app background shows through.
 
   // Build outline path (whole building, top to bottom, both edges)
   function yPx(yFrac) { return yFrac * H; }
+  // V3.20.3 — Clamp the outline sampling to start at yAntennaTop so the
+  // path never visits the empty sky region above the antenna. Without
+  // this, the loop walked from yFrac=0 (canvas top) downward, drawing
+  // a thin spike up to canvas top even after halfAt() was patched to
+  // return 0 there. Starting at yAntennaTop also means the path's
+  // first lineTo() coincides with the moveTo() — no ghost edge.
+  const iStart = Math.floor(yAntennaTop * 80);
   climbCtx.beginPath();
   // start at antenna top (just left of center, very thin)
   climbCtx.moveTo(cx - 0.5, yPx(yAntennaTop));
-  // right side, going down
+  // right side, going down — start at the antenna, not at the canvas top
   const samples = 80;
-  for (let i = 0; i <= samples; i++) {
+  for (let i = iStart; i <= samples; i++) {
     const yFrac = (i / samples);
     const h = halfAt(yFrac);
     climbCtx.lineTo(cx + h, yPx(yFrac));
@@ -7780,8 +9448,8 @@ function _drawBuilding(b, P) {
   // bottom edge
   climbCtx.lineTo(cx + halfAt(1) , H);
   climbCtx.lineTo(cx - halfAt(1), H);
-  // left side, going back up
-  for (let i = samples; i >= 0; i--) {
+  // left side, going back up — same clamp
+  for (let i = samples; i >= iStart; i--) {
     const yFrac = (i / samples);
     const h = halfAt(yFrac);
     climbCtx.lineTo(cx - h, yPx(yFrac));
@@ -7913,17 +9581,24 @@ function _drawBuilding(b, P) {
   }
 
   // OUTLINE — crisp dark outline around the whole silhouette
+  // V3.20.3 — Apply the same iStart clamp as the fill path above. The
+  // fill loop was already clamped, but this stroke loop was left walking
+  // from yFrac=0 — drawing a thin 1px dark ghost-stroke from canvas top
+  // down to the antenna tip. With halfAt now returning 0 in the sky band,
+  // that stroke became a vertical hairline at cx, painting pixels at
+  // canvas y=0..170 even though no fill existed there. Mirroring the
+  // iStart clamp here closes the leak.
   climbCtx.strokeStyle = P.towerOutline; climbCtx.lineWidth = 1.0;
   climbCtx.beginPath();
   climbCtx.moveTo(cx - 0.5, yPx(yAntennaTop));
-  for (let i = 0; i <= samples; i++) {
+  for (let i = iStart; i <= samples; i++) {
     const yFrac = (i / samples);
     const h = halfAt(yFrac);
     climbCtx.lineTo(cx + h, yPx(yFrac));
   }
   climbCtx.lineTo(cx + halfAt(1), H);
   climbCtx.lineTo(cx - halfAt(1), H);
-  for (let i = samples; i >= 0; i--) {
+  for (let i = samples; i >= iStart; i--) {
     const yFrac = (i / samples);
     const h = halfAt(yFrac);
     climbCtx.lineTo(cx - h, yPx(yFrac));
@@ -7948,10 +9623,13 @@ function _drawBuilding(b, P) {
   climbCtx.beginPath(); climbCtx.arc(cx, yPx(yAntennaTop) + 2, 2.2, 0, Math.PI * 2); climbCtx.fill();
   climbCtx.shadowBlur = 0;
 
-  // Sky fade at top (subtle), and left-side mask to ensure climber stands out
-  const sf = climbCtx.createLinearGradient(0, 0, 0, 40);
-  sf.addColorStop(0, P.skyMask[0]); sf.addColorStop(1, P.skyMask[1]);
-  climbCtx.fillStyle = sf; climbCtx.fillRect(0, 0, W, 40);
+  // V3.20.3 — REMOVED top sky-fade gradient (was `fillRect(0,0,W,40)` with
+  // P.skyMask stops). It existed to soften the abrupt antenna start when
+  // `yAntennaTop=0` (pre-V3.20.2). Now that the column itself has
+  // `background:var(--bg)` and the antenna tip is at canvas y=170, this
+  // was just painting cream-on-cream — visually invisible but actually
+  // leaving canvas pixels with alpha at the top, which fooled pixel
+  // probes into reporting a "leak" and isn't needed for the visual goal.
 }
 
 function _drawClimber(b, P) {
@@ -7980,6 +9658,47 @@ function _drawClimber(b, P) {
   // building face (0..40px range).
   const cx = left - 2 + _xOffset, feetY = H - _climbY;
   const sway = isC ? Math.sin(_armP) * 1.8 : Math.sin(_breathP) * .5;
+
+  // V3.20.5 — Summit celebration state. Walter: "what would be a simple
+  // effect for you to have when he completes... make him stand in one
+  // place and wave his arms and turn colors? or something u can creatively
+  // think of." This block computes the state once; below it drives the
+  // aura, the arms pose, and the sparkles. Threshold matches the lateral
+  // lock in _updateClimber so all summit effects engage together.
+  const isAtSummit = (_floorProgress >= _MAX_FLOOR - 0.2) && (_floorTarget >= _MAX_FLOOR);
+
+  // V3.20.5 — Pulsing celebration aura behind Alex. Drawn BEFORE the
+  // shadow + body so it sits behind him visually. A radial gradient
+  // centered roughly on his torso, expanding and contracting, cycling
+  // smoothly through three palette-aware colors over ~3 seconds. Soft
+  // alpha so it reads as a glow, not a solid disc.
+  if (isAtSummit) {
+    const auraT = (Date.now() % 3000) / 3000;       // 0..1 over 3 sec
+    const auraPulse = 1 + Math.sin(auraT * Math.PI * 4) * 0.10;  // gentle pulse
+    // Three-color cycle, palette-aware
+    const auraColors = P.dark
+      ? [[0, 229, 255], [255, 106, 48], [255, 215, 0]]      // cyan → orange → gold
+      : [[200, 48, 28], [212, 168, 0], [26, 74, 122]];      // brick-red → amber → navy
+    const segIdx = Math.floor(auraT * 3);
+    const nextIdx = (segIdx + 1) % 3;
+    const segT = (auraT * 3) % 1;
+    const c1 = auraColors[segIdx], c2 = auraColors[nextIdx];
+    const r = Math.round(c1[0] + (c2[0] - c1[0]) * segT);
+    const g = Math.round(c1[1] + (c2[1] - c1[1]) * segT);
+    const b = Math.round(c1[2] + (c2[2] - c1[2]) * segT);
+    const auraR = 42 * auraPulse;
+    const auraCx = cx, auraCy = feetY - 34;
+    const grad = climbCtx.createRadialGradient(auraCx, auraCy, 4, auraCx, auraCy, auraR);
+    grad.addColorStop(0,   `rgba(${r}, ${g}, ${b}, 0.50)`);
+    grad.addColorStop(0.55,`rgba(${r}, ${g}, ${b}, 0.18)`);
+    grad.addColorStop(1,   `rgba(${r}, ${g}, ${b}, 0.00)`);
+    climbCtx.save();
+    climbCtx.fillStyle = grad;
+    climbCtx.beginPath(); climbCtx.arc(auraCx, auraCy, auraR, 0, Math.PI * 2);
+    climbCtx.fill();
+    climbCtx.restore();
+  }
+
   climbCtx.save(); climbCtx.globalAlpha = .3; climbCtx.fillStyle = '#000';
   climbCtx.beginPath(); climbCtx.ellipse(cx + 3, feetY, 11, 4, 0, 0, Math.PI * 2); climbCtx.fill(); climbCtx.restore();
   // Leg/arm extension scales with how active he is — fully extended when
@@ -8021,31 +9740,64 @@ function _drawClimber(b, P) {
   }
   climbCtx.restore();
   // Arms
-  // Arm reach also scales with activity — full grip-and-pull during streams,
-  // moderate during continuous climbing/traversing, restful when settled.
-  const armScale = _climbStreaming ? 20 : (isMoving ? 12 : 4);
-  const las = Math.sin(_armP) * armScale, ras = -Math.sin(_armP) * armScale;
-  const armUpper = P.dark ? '#aa1e00' : '#9a3010', armLower = '#c8924a';
-  const lasx = cx + sway - 10, lasy = feetY - 45,
-        laex = cx + sway - 9 + las * .45, laey = feetY - 62 - Math.abs(las) * .55,
-        lamx = cx + sway - 15 + las * .25, lamy = feetY - 54;
-  limb(lasx, lasy, lamx, lamy, lasx - 5, lasy - 6, armUpper, 8);
-  limb(lamx, lamy, laex, laey, lamx - 3, lamy - 8, armLower, 7);
-  const rasx = cx + sway + 10, rasy = feetY - 45,
-        raex = cx + sway + 13 + ras * .3, raey = rasy - 14 - Math.abs(ras) * .3;
-  limb(rasx, rasy, raex, raey, rasx + 6, rasy - 7, armUpper, 8);
-  limb(raex, raey, raex + 2, raey - 5, raex + 3, raey - 2, armLower, 7);
-  // Hands gripping the wall — fingers reach above
-  [[laex, laey], [raex + 2, raey - 5]].forEach(([hx, hy]) => {
-    climbCtx.fillStyle = '#b88040'; climbCtx.shadowColor = '#906020'; climbCtx.shadowBlur = 2;
-    climbCtx.beginPath(); climbCtx.ellipse(hx, hy, 5.5, 4.5, -.25, 0, Math.PI * 2); climbCtx.fill(); climbCtx.shadowBlur = 0;
-    for (let f = 0; f < 4; f++) {
-      const fa = -.55 + f * .38;
-      climbCtx.strokeStyle = '#9a6828'; climbCtx.lineWidth = 2.5; climbCtx.lineCap = 'round';
-      climbCtx.beginPath(); climbCtx.moveTo(hx + Math.cos(fa) * 4.5, hy + Math.sin(fa) * 3.5);
-      climbCtx.lineTo(hx + Math.cos(fa) * 9, hy + Math.sin(fa) * 7 - 5); climbCtx.stroke();
-    }
-  });
+  // V3.20.5 — At summit, swap the gripping/climbing arms for a victory
+  // pose: both arms stretched straight up, hands waving back and forth
+  // out of phase so it reads as celebration rather than mirror-image
+  // robotics. Off-summit, the original climbing arms (full reach during
+  // stream / moderate while moving / barely moving when resting).
+  if (isAtSummit) {
+    // Wave phase from _breathP so it cycles at the breathing rhythm.
+    // Two waves slightly out of phase so the arms don't move in lockstep.
+    const wavePhase = _breathP * 1.6;
+    const lWaveX = Math.sin(wavePhase) * 4.5;             // left hand sways
+    const rWaveX = Math.sin(wavePhase + Math.PI * 0.45) * 4.5;  // right hand offset
+    const armUpper = P.dark ? '#aa1e00' : '#9a3010';
+    const armLower = '#c8924a';
+    // Arms reach up + slightly outward from shoulders (~feetY-45)
+    const shoulderY = feetY - 45;
+    const lShoulderX = cx + sway - 8, rShoulderX = cx + sway + 8;
+    const lMidX  = lShoulderX - 4 + lWaveX * 0.4,  lMidY  = feetY - 65;
+    const lHandX = lShoulderX - 7 + lWaveX,         lHandY = feetY - 92;
+    const rMidX  = rShoulderX + 4 + rWaveX * 0.4,  rMidY  = feetY - 65;
+    const rHandX = rShoulderX + 7 + rWaveX,         rHandY = feetY - 92;
+    // Upper arms (shoulder → mid), then forearms (mid → hand)
+    limb(lShoulderX, shoulderY, lMidX, lMidY, lShoulderX - 5, shoulderY - 9, armUpper, 8);
+    limb(lMidX, lMidY, lHandX, lHandY, lMidX - 2, (lMidY + lHandY) / 2 - 2, armLower, 7);
+    limb(rShoulderX, shoulderY, rMidX, rMidY, rShoulderX + 5, shoulderY - 9, armUpper, 8);
+    limb(rMidX, rMidY, rHandX, rHandY, rMidX + 2, (rMidY + rHandY) / 2 - 2, armLower, 7);
+    // Hands at the top — small ellipses, no gripping fingers (he's not gripping anything)
+    [[lHandX, lHandY], [rHandX, rHandY]].forEach(([hx, hy]) => {
+      climbCtx.fillStyle = '#b88040'; climbCtx.shadowColor = '#906020'; climbCtx.shadowBlur = 2;
+      climbCtx.beginPath(); climbCtx.ellipse(hx, hy, 4.5, 4, 0, 0, Math.PI * 2); climbCtx.fill();
+      climbCtx.shadowBlur = 0;
+    });
+  } else {
+    // Arm reach also scales with activity — full grip-and-pull during streams,
+    // moderate during continuous climbing/traversing, restful when settled.
+    const armScale = _climbStreaming ? 20 : (isMoving ? 12 : 4);
+    const las = Math.sin(_armP) * armScale, ras = -Math.sin(_armP) * armScale;
+    const armUpper = P.dark ? '#aa1e00' : '#9a3010', armLower = '#c8924a';
+    const lasx = cx + sway - 10, lasy = feetY - 45,
+          laex = cx + sway - 9 + las * .45, laey = feetY - 62 - Math.abs(las) * .55,
+          lamx = cx + sway - 15 + las * .25, lamy = feetY - 54;
+    limb(lasx, lasy, lamx, lamy, lasx - 5, lasy - 6, armUpper, 8);
+    limb(lamx, lamy, laex, laey, lamx - 3, lamy - 8, armLower, 7);
+    const rasx = cx + sway + 10, rasy = feetY - 45,
+          raex = cx + sway + 13 + ras * .3, raey = rasy - 14 - Math.abs(ras) * .3;
+    limb(rasx, rasy, raex, raey, rasx + 6, rasy - 7, armUpper, 8);
+    limb(raex, raey, raex + 2, raey - 5, raex + 3, raey - 2, armLower, 7);
+    // Hands gripping the wall — fingers reach above
+    [[laex, laey], [raex + 2, raey - 5]].forEach(([hx, hy]) => {
+      climbCtx.fillStyle = '#b88040'; climbCtx.shadowColor = '#906020'; climbCtx.shadowBlur = 2;
+      climbCtx.beginPath(); climbCtx.ellipse(hx, hy, 5.5, 4.5, -.25, 0, Math.PI * 2); climbCtx.fill(); climbCtx.shadowBlur = 0;
+      for (let f = 0; f < 4; f++) {
+        const fa = -.55 + f * .38;
+        climbCtx.strokeStyle = '#9a6828'; climbCtx.lineWidth = 2.5; climbCtx.lineCap = 'round';
+        climbCtx.beginPath(); climbCtx.moveTo(hx + Math.cos(fa) * 4.5, hy + Math.sin(fa) * 3.5);
+        climbCtx.lineTo(hx + Math.cos(fa) * 9, hy + Math.sin(fa) * 7 - 5); climbCtx.stroke();
+      }
+    });
+  }
   // Head
   const headY = feetY - 62; climbCtx.save(); climbCtx.translate(cx + sway, headY);
   climbCtx.fillStyle = '#c09050'; climbCtx.beginPath(); climbCtx.roundRect(-4, 2, 8, 10, 2); climbCtx.fill();
@@ -8116,20 +9868,51 @@ function _drawClimber(b, P) {
   }
   climbCtx.restore();
 
+  // V3.20.5 — Celebration sparkles at summit. Five staggered gold/amber
+  // particles drifting upward from near his outstretched hands, fading
+  // in and out. Drawn AFTER the body so they appear in front. Phases
+  // distributed so the field reads as continuous shimmer rather than
+  // a pulsing beat. Cheap — five tiny arcs per frame.
+  if (isAtSummit) {
+    const now = Date.now();
+    const sparkColors = ['#ffe066', '#ffc466', '#ffd700', '#ffaa44', '#ffee88'];
+    for (let i = 0; i < 5; i++) {
+      const phase = ((now + i * 460) % 2300) / 2300;  // 2.3s cycle per sparkle, staggered
+      if (phase > 0.92) continue;                      // tiny gap between cycles
+      // Start near hand height (~feetY - 88), slight x scatter per-sparkle
+      const startX = cx + (i % 2 === 0 ? -12 : 12) + Math.sin(i * 1.7) * 3;
+      const startY = feetY - 88;
+      // Drift up + gentle horizontal wobble so the trail isn't a straight line
+      const px = startX + Math.sin(phase * Math.PI * 1.6 + i * 1.2) * 7;
+      const py = startY - phase * 55;
+      // Bell-curve alpha — fade in then out over the cycle
+      const alpha = Math.sin(phase * Math.PI) * 0.95;
+      const size  = 1 + Math.sin(phase * Math.PI) * 1.3;
+      const col   = sparkColors[i];
+      climbCtx.save();
+      climbCtx.globalAlpha = alpha;
+      climbCtx.fillStyle = col;
+      climbCtx.shadowColor = col; climbCtx.shadowBlur = 5;
+      climbCtx.beginPath(); climbCtx.arc(px, py, size, 0, Math.PI * 2); climbCtx.fill();
+      climbCtx.restore();
+    }
+  }
+
   // V3.19.8 — Position the phone bubble just above Alex's head so it
   // follows him up the building instead of being pinned to the panel top.
-  // Walter's note on V3.19.3 visuals: bubble appeared way up at the top of
-  // the panel while Alex was at floor 4, visually disconnected. Now the
-  // bubble's `top` is set every frame to (headY - bubbleHeight - 12) so it
-  // hovers as a real speech bubble pointing down at Alex via the CSS tail.
-  // Guard: only set top while the bubble is visible (.show), to avoid
-  // layout work when there's nothing to display.
+  // V3.20.5 — At summit, suppress the bubble entirely. There's no room
+  // above his head (it's at the version-badge level), and the celebration
+  // animation is the visual focus. If a bubble was already showing when
+  // he reached the summit, hide it.
   const _pb = document.getElementById('climberPhoneBubble');
   if (_pb && _pb.classList.contains('show')) {
-    const bubbleH = _pb.offsetHeight || 32;
-    // Clamp so the bubble never tries to render above the panel top.
-    const top = Math.max(4, headY - bubbleH - 14);
-    _pb.style.top = top + 'px';
+    if (isAtSummit) {
+      _pb.classList.remove('show');
+    } else {
+      const bubbleH = _pb.offsetHeight || 32;
+      const top = Math.max(4, headY - bubbleH - 14);
+      _pb.style.top = top + 'px';
+    }
   }
 }
 
@@ -8139,7 +9922,13 @@ function _updateClimber() {
   // upward so Alex's vertical motion looks like steady climbing, not a
   // spring response. When target drops (reset), descend faster than ascent.
   if (_floorProgress < _floorTarget) {
-    _floorProgress = Math.min(_floorTarget, _floorProgress + _VERT_RATE);
+    // V3.20.4 — Turbo rate when triggered by the dev · button. Cleared
+    // automatically below when Alex reaches the target.
+    const rate = _devTurboClimb ? _DEV_TURBO_RATE : _VERT_RATE;
+    _floorProgress = Math.min(_floorTarget, _floorProgress + rate);
+    if (_devTurboClimb && _floorProgress >= _floorTarget) {
+      _devTurboClimb = false;  // arrived; next climb returns to organic rate
+    }
   } else if (_floorProgress > _floorTarget) {
     _floorProgress = Math.max(_floorTarget, _floorProgress - _DESCEND_RATE);
   }
@@ -8156,11 +9945,23 @@ function _updateClimber() {
     _maybeShowQuipFor(intFloor);
   }
 
-  // V3.18.4 — Horizontal drift. Repick a random target every 4-8 sec.
-  // Drift toward it at constant slow rate. Real climbers traverse to find
-  // good holds, and the lateral motion makes the climb feel organic.
-  if (_xRepickTimer > 0) _xRepickTimer--;
-  else _pickNewXTarget();
+  // V3.20.5 — Walter: at summit, no more side-to-side drift; feet on
+  // the antenna tip and stay there. Lock _xTarget to the building's
+  // center so cx_alex (= left - 2 + _xOffset) coincides with cx_building
+  // (= left + baseHalfWidth). Disable the random repick timer so the
+  // existing easing carries _xOffset to the target and holds it. Normal
+  // drift resumes the moment Alex leaves the summit (descent / reset).
+  const _atSummitNow = (_floorProgress >= _MAX_FLOOR - 0.2) && (_floorTarget >= _MAX_FLOOR);
+  if (_atSummitNow) {
+    const _bldNow = _bld();
+    const _baseHalf = (_bldNow.right - _bldNow.left) / 2;
+    _xTarget = _baseHalf + 2;       // puts Alex's feet on cx_building (= antenna tip)
+    _xRepickTimer = 999999;          // freeze the picker; normal flow resumes off-summit
+  } else if (_xRepickTimer > 0) {
+    _xRepickTimer--;
+  } else {
+    _pickNewXTarget();
+  }
   const xDiff = _xTarget - _xOffset;
   if (Math.abs(xDiff) > 0.05) {
     const step = Math.min(_X_RATE, Math.abs(xDiff));
@@ -8188,9 +9989,11 @@ function _climbFrame() {
   const H = climbCanvas.height / (window.devicePixelRatio || 1);
   climbCtx.clearRect(0, 0, W, H);
   const P = _climbPalette();
-  const sky = climbCtx.createLinearGradient(0, 0, 0, H);
-  sky.addColorStop(0, P.sky[0]); sky.addColorStop(.4, P.sky[1]); sky.addColorStop(1, P.sky[2]);
-  climbCtx.fillStyle = sky; climbCtx.fillRect(0, 0, W, H);
+  // V3.20.2 — Walter item 7: removed sky gradient fill. The canvas is now
+  // transparent so the app's background color shows through, letting the
+  // building "float" against the page. Old code painted a 3-stop gradient
+  // sky which made the column visually a separate panel. Now the only
+  // pixels drawn are the building outline + windows + Alex.
   const b = _bld();
   _drawBuilding(b, P); _updateClimber(); _drawClimber(b, P);
   _rafHandle = requestAnimationFrame(_climbFrame);
